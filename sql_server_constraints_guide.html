@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SQL Server Constraints – Complete T-SQL Guide</title>
+<style>
+:root{--ink:#182230;--muted:#5b6675;--line:#dbe2ea;--blue:#1459a6;--pale:#eef5ff;--code:#101820;--green:#137547}
+*{box-sizing:border-box}
+body{margin:0;background:#f4f7fb;color:var(--ink);font:16px/1.6 "Segoe UI",Arial,sans-serif}
+main{max-width:1050px;margin:32px auto;padding:0 22px}
+header{background:linear-gradient(135deg,#12345a,#1765a8);color:white;padding:34px;border-radius:16px;margin-bottom:24px}
+h1{font-size:2rem;line-height:1.2;margin:0 0 10px}
+header p{margin:0;color:#e3efff}
+section,.panel{background:white;border:1px solid var(--line);border-radius:12px;padding:24px;margin:18px 0;box-shadow:0 3px 12px #172b4408}
+h2{font-size:1.35rem;margin:0 0 12px;color:#123b67}
+h3{font-size:1.05rem;margin:20px 0 8px}
+p{margin:8px 0}
+.note{background:var(--pale);border-left:4px solid var(--blue);padding:12px 15px;border-radius:6px}
+.success{background:#eef9f2;border-left:4px solid var(--green);padding:12px 15px;border-radius:6px}
+table{width:100%;border-collapse:collapse;margin:12px 0;font-size:.95rem}
+th,td{padding:10px 12px;border:1px solid var(--line);text-align:left;vertical-align:top}
+th{background:#edf3f9}
+pre{background:var(--code);color:#e8f0f7;padding:18px;border-radius:9px;overflow-x:auto;font:13.5px/1.55 Consolas,"Courier New",monospace;white-space:pre}
+code{font-family:Consolas,"Courier New",monospace}
+.badge{display:inline-block;background:#dff2e7;color:#12643c;padding:4px 10px;border-radius:20px;font-size:.8rem;font-weight:700}
+.small{color:var(--muted);font-size:.92rem}
+footer{text-align:center;color:var(--muted);padding:18px}
+@media(max-width:650px){main{padding:0 12px;margin:14px auto}header,section,.panel{padding:17px}h1{font-size:1.55rem}table{font-size:.85rem}th,td{padding:7px}}
+@media print{body{background:white}main{max-width:none;margin:0;padding:0}section,.panel{box-shadow:none;break-inside:avoid}pre{white-space:pre-wrap;overflow-wrap:anywhere}header{background:#eaf2fb!important;color:#12345a!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <span class="badge">MICROSOFT SQL SERVER · T-SQL</span>
+  <h1>SQL Server Constraints</h1>
+  <p>Complete practical guide covering all six main constraints, a runnable example, testing, and metadata queries.</p>
+</header>
+
+<section>
+<h2>1. What are constraints?</h2>
+<p>Constraints are rules applied to table columns to enforce data integrity and consistency.</p>
+<table>
+<thead><tr><th>Constraint</th><th>Purpose</th><th>Key behaviour</th></tr></thead>
+<tbody>
+<tr><td><b>PRIMARY KEY</b></td><td>Uniquely identifies each row.</td><td>No duplicate or NULL key values; one primary-key constraint per table.</td></tr>
+<tr><td><b>FOREIGN KEY</b></td><td>Maintains relationships between tables.</td><td>Referenced values must exist in the parent key; NULL is allowed if the child column is nullable.</td></tr>
+<tr><td><b>UNIQUE</b></td><td>Prevents duplicate values.</td><td>Multiple UNIQUE constraints can exist on a table. SQL Server treats NULL as a value for uniqueness, so a single-column UNIQUE constraint allows at most one NULL.</td></tr>
+<tr><td><b>NOT NULL</b></td><td>Requires a value in a column.</td><td>NULL values are rejected.</td></tr>
+<tr><td><b>CHECK</b></td><td>Validates values against a condition.</td><td>Rejects rows when the condition evaluates to FALSE. UNKNOWN (for example, a comparison with NULL) passes.</td></tr>
+<tr><td><b>DEFAULT</b></td><td>Supplies a value when a column is omitted or DEFAULT is specified.</td><td>An explicitly supplied NULL does not trigger the default.</td></tr>
+</tbody></table>
+</section>
+
+<section>
+<h2>2. Complete runnable SQL Server script</h2>
+<p>This script creates a demo database if needed, creates parent and child tables, adds all six constraints, inserts sample rows, and displays the results.</p>
+<div class="note"><b>Run in SSMS:</b> Execute the complete script in a query window. The script drops and recreates the two demo tables, so existing data in those tables will be deleted.</div>
+<pre><code>-- ============================================
+-- SQL SERVER: ALL 6 CONSTRAINTS
+-- ============================================
+
+-- 1. CREATE DATABASE IF IT DOES NOT EXIST
+IF DB_ID(N'Constraint_Demo') IS NULL
+    CREATE DATABASE Constraint_Demo;
+GO
+
+USE Constraint_Demo;
+GO
+
+-- 2. DROP DEMO TABLES IF THEY ALREADY EXIST
+DROP TABLE IF EXISTS dbo.Employee;
+DROP TABLE IF EXISTS dbo.Department;
+GO
+
+-- 3. CREATE PARENT TABLE
+CREATE TABLE dbo.Department
+(
+    Dept_ID INT NOT NULL,
+    Dept_Name VARCHAR(100) NOT NULL,
+
+    CONSTRAINT PK_Department
+        PRIMARY KEY (Dept_ID)
+);
+GO
+
+-- 4. CREATE EMPLOYEE TABLE WITH ALL SIX CONSTRAINT TYPES
+CREATE TABLE dbo.Employee
+(
+    Emp_ID INT NOT NULL,
+    Emp_Name VARCHAR(100) NOT NULL,
+    Email VARCHAR(100) NULL,
+    Age INT NULL,
+    Salary DECIMAL(10,2) NULL,
+    City VARCHAR(50) NULL,
+    Dept_ID INT NULL,
+
+    -- PRIMARY KEY
+    CONSTRAINT PK_Employee
+        PRIMARY KEY (Emp_ID),
+
+    -- UNIQUE
+    CONSTRAINT UQ_Employee_Email
+        UNIQUE (Email),
+
+    -- CHECK
+    CONSTRAINT CHK_Employee_Age
+        CHECK (Age BETWEEN 18 AND 60),
+
+    CONSTRAINT CHK_Employee_Salary
+        CHECK (Salary > 0),
+
+    -- DEFAULT
+    CONSTRAINT DF_Employee_City
+        DEFAULT ('Delhi') FOR City,
+
+    -- FOREIGN KEY
+    CONSTRAINT FK_Employee_Department
+        FOREIGN KEY (Dept_ID)
+        REFERENCES dbo.Department(Dept_ID)
+);
+GO
+
+-- 5. INSERT DEPARTMENT DATA
+INSERT INTO dbo.Department (Dept_ID, Dept_Name)
+VALUES
+(1, 'IT'),
+(2, 'HR'),
+(3, 'Finance');
+GO
+
+-- 6. INSERT EMPLOYEE DATA
+-- City is omitted, so the DEFAULT constraint supplies 'Delhi'.
+INSERT INTO dbo.Employee
+    (Emp_ID, Emp_Name, Email, Age, Salary, Dept_ID)
+VALUES
+(101, 'Rahul', 'rahul@gmail.com', 25, 30000, 1),
+(102, 'Amit',  'amit@gmail.com',  30, 40000, 2),
+(103, 'Priya', 'priya@gmail.com', 28, 35000, 3);
+GO
+
+-- 7. VIEW DATA
+SELECT * FROM dbo.Department;
+SELECT * FROM dbo.Employee;
+GO
+
+-- 8. ADD ANOTHER CHECK CONSTRAINT TO AN EXISTING TABLE
+ALTER TABLE dbo.Employee
+ADD CONSTRAINT CHK_Employee_Salary_Min
+CHECK (Salary >= 10000);
+GO
+
+-- 9. DROP THE CHECK CONSTRAINT ADDED ABOVE
+ALTER TABLE dbo.Employee
+DROP CONSTRAINT CHK_Employee_Salary_Min;
+GO
+
+-- 10. VIEW CONSTRAINTS
+SELECT
+    OBJECT_SCHEMA_NAME(parent_object_id) AS Schema_Name,
+    OBJECT_NAME(parent_object_id) AS Table_Name,
+    name AS Constraint_Name,
+    type_desc AS Constraint_Type
+FROM sys.objects
+WHERE type IN ('PK', 'UQ', 'F', 'C', 'D')
+  AND parent_object_id IN
+      (OBJECT_ID('dbo.Employee'), OBJECT_ID('dbo.Department'))
+ORDER BY Table_Name, Constraint_Name;
+GO
+
+-- 11. VIEW FOREIGN KEY DETAILS
+SELECT
+    fk.name AS Foreign_Key,
+    OBJECT_NAME(fk.parent_object_id) AS Child_Table,
+    OBJECT_NAME(fk.referenced_object_id) AS Parent_Table
+FROM sys.foreign_keys AS fk
+WHERE fk.parent_object_id = OBJECT_ID('dbo.Employee');
+GO</code></pre>
+</section>
+
+<section>
+<h2>3. Expected employee output</h2>
+<table>
+<thead><tr><th>Emp_ID</th><th>Emp_Name</th><th>Email</th><th>Age</th><th>Salary</th><th>City</th><th>Dept_ID</th></tr></thead>
+<tbody>
+<tr><td>101</td><td>Rahul</td><td>rahul@gmail.com</td><td>25</td><td>30000.00</td><td>Delhi</td><td>1</td></tr>
+<tr><td>102</td><td>Amit</td><td>amit@gmail.com</td><td>30</td><td>40000.00</td><td>Delhi</td><td>2</td></tr>
+<tr><td>103</td><td>Priya</td><td>priya@gmail.com</td><td>28</td><td>35000.00</td><td>Delhi</td><td>3</td></tr>
+</tbody></table>
+<p class="small">The City column is populated with Delhi because the INSERT statement leaves City out and the column has a DEFAULT constraint.</p>
+</section>
+
+<section>
+<h2>4. Test constraint violations</h2>
+<p>Run each test separately. The first five statements are expected to fail because they violate a constraint. The final statement succeeds and demonstrates the default value.</p>
+<pre><code>USE Constraint_Demo;
+GO
+
+-- PRIMARY KEY violation: Emp_ID 101 already exists
+INSERT INTO dbo.Employee (Emp_ID, Emp_Name)
+VALUES (101, 'Test');
+
+-- UNIQUE violation: email already exists
+INSERT INTO dbo.Employee (Emp_ID, Emp_Name, Email)
+VALUES (104, 'Test', 'rahul@gmail.com');
+
+-- NOT NULL violation: Emp_Name cannot be NULL
+INSERT INTO dbo.Employee (Emp_ID, Emp_Name)
+VALUES (104, NULL);
+
+-- CHECK violation: Age must be between 18 and 60
+INSERT INTO dbo.Employee (Emp_ID, Emp_Name, Age)
+VALUES (104, 'Test', 15);
+
+-- FOREIGN KEY violation: Department 99 does not exist
+INSERT INTO dbo.Employee (Emp_ID, Emp_Name, Dept_ID)
+VALUES (104, 'Test', 99);
+
+-- DEFAULT demonstration: City is omitted, so it becomes Delhi
+INSERT INTO dbo.Employee (Emp_ID, Emp_Name)
+VALUES (105, 'Vikas');
+
+SELECT * FROM dbo.Employee;
+GO</code></pre>
+<div class="note"><b>Testing tip:</b> Since failed INSERT statements do not add rows, you can run the tests one by one. The final insert uses Emp_ID 105 and should succeed.</div>
+</section>
+
+<section>
+<h2>5. ALTER TABLE examples</h2>
+<pre><code>-- Add a UNIQUE constraint
+ALTER TABLE dbo.Employee
+ADD CONSTRAINT UQ_Employee_Email
+UNIQUE (Email);
+
+-- Add a CHECK constraint
+ALTER TABLE dbo.Employee
+ADD CONSTRAINT CHK_Employee_Salary
+CHECK (Salary > 0);
+
+-- Add a DEFAULT constraint
+ALTER TABLE dbo.Employee
+ADD CONSTRAINT DF_Employee_City
+DEFAULT ('Delhi') FOR City;
+
+-- Make an existing column NOT NULL
+-- This succeeds only if existing rows contain no NULL values.
+ALTER TABLE dbo.Employee
+ALTER COLUMN Emp_Name VARCHAR(100) NOT NULL;
+
+-- Add a FOREIGN KEY
+ALTER TABLE dbo.Employee
+ADD CONSTRAINT FK_Employee_Department
+FOREIGN KEY (Dept_ID)
+REFERENCES dbo.Department(Dept_ID);
+
+-- Add a PRIMARY KEY
+-- This succeeds only if the column has no NULLs or duplicates.
+ALTER TABLE dbo.Employee
+ADD CONSTRAINT PK_Employee
+PRIMARY KEY (Emp_ID);</code></pre>
+<p class="small">These are reference examples, not a second script to run unchanged after the main script: the main script already creates these constraints, so adding them again will cause duplicate-name or existing-constraint errors.</p>
+</section>
+
+<section>
+<h2>6. Drop constraints</h2>
+<pre><code>-- Drop PRIMARY KEY
+ALTER TABLE dbo.Employee
+DROP CONSTRAINT PK_Employee;
+
+-- Drop FOREIGN KEY
+ALTER TABLE dbo.Employee
+DROP CONSTRAINT FK_Employee_Department;
+
+-- Drop UNIQUE
+ALTER TABLE dbo.Employee
+DROP CONSTRAINT UQ_Employee_Email;
+
+-- Drop CHECK
+ALTER TABLE dbo.Employee
+DROP CONSTRAINT CHK_Employee_Age;
+
+-- Drop DEFAULT
+ALTER TABLE dbo.Employee
+DROP CONSTRAINT DF_Employee_City;
+
+-- Change NOT NULL column to allow NULL
+ALTER TABLE dbo.Employee
+ALTER COLUMN Emp_Name VARCHAR(100) NULL;</code></pre>
+<div class="note">Drop the foreign key before dropping or changing the referenced key. The NOT NULL property is changed with ALTER COLUMN; it is not dropped using DROP CONSTRAINT.</div>
+</section>
+
+<section>
+<h2>7. Quick interview revision</h2>
+<table>
+<thead><tr><th>Question</th><th>Answer</th></tr></thead>
+<tbody>
+<tr><td>Can a table have multiple primary keys?</td><td>No. It can have one PRIMARY KEY constraint, made up of one or more columns.</td></tr>
+<tr><td>Can a table have multiple UNIQUE constraints?</td><td>Yes.</td></tr>
+<tr><td>Can a FOREIGN KEY contain NULL?</td><td>Yes, when the foreign-key column is nullable and no NOT NULL rule prevents it.</td></tr>
+<tr><td>Does DEFAULT replace an explicitly inserted NULL?</td><td>No. DEFAULT applies when the column is omitted or DEFAULT is specified.</td></tr>
+<tr><td>Is IDENTITY a constraint?</td><td>No. IDENTITY is a column property that generates numeric values.</td></tr>
+<tr><td>What is a composite key?</td><td>A key made from two or more columns.</td></tr>
+</tbody></table>
+<div class="success"><b>Remember:</b> PRIMARY KEY identifies rows; FOREIGN KEY connects tables; UNIQUE prevents duplicates; NOT NULL requires a value; CHECK validates a condition; DEFAULT supplies a value when one is not provided.</div>
+</section>
+
+<footer>SQL Server Constraints · Practical T-SQL reference</footer>
+</main>
+</body>
+</html>
