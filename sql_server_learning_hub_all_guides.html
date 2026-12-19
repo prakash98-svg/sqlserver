@@ -1,0 +1,1999 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SQL Server Learning Hub</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f4f7fb;color:#172033;font:16px/1.5 "Segoe UI",Arial,sans-serif}
+header{background:linear-gradient(120deg,#102a56,#175cd3);color:#fff;padding:30px max(22px,6vw)}
+header h1{margin:0 0 6px;font-size:clamp(1.5rem,3vw,2.2rem)}
+header p{margin:0;color:#e5edff}
+main{max-width:1200px;margin:24px auto;padding:0 18px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;background:#fff;padding:12px;border:1px solid #dce3ed;border-radius:12px 12px 0 0}
+.tab{border:1px solid #cbd5e1;background:#f8fafc;color:#243b63;padding:10px 15px;border-radius:8px;cursor:pointer;font-weight:600;font-size:14px}
+.tab:hover{background:#eaf1ff}
+.tab.active{background:#155eef;border-color:#155eef;color:#fff}
+.panel{background:#fff;border:1px solid #dce3ed;border-top:0;border-radius:0 0 12px 12px;overflow:hidden}
+.panel[hidden]{display:none}
+iframe{display:block;width:100%;height:calc(100vh - 175px);min-height:720px;border:0;background:#fff}
+footer{text-align:center;color:#667085;padding:18px;font-size:13px}
+@media(max-width:650px){.tab{flex:1 1 45%}iframe{height:80vh;min-height:600px}}
+</style>
+</head>
+<body>
+<header>
+<h1>SQL Server Learning Hub</h1>
+<p>One place for SQL Server tutorials, examples, and practice guides.</p>
+</header>
+<main>
+<div class="tabs" role="tablist" aria-label="SQL Server learning topics">
+<button class="tab active" type="button" data-index="0" aria-selected="true">Major Joins</button>
+<button class="tab" type="button" data-index="1" aria-selected="false">Complete Joins Guide</button>
+<button class="tab" type="button" data-index="2" aria-selected="false">Query Writing Plan</button>
+<button class="tab" type="button" data-index="3" aria-selected="false">Window Functions</button>
+<button class="tab" type="button" data-index="4" aria-selected="false">Functions, Procedures &amp; Triggers</button>
+</div>
+<section class="panel"><iframe title="Major Joins" srcdoc="&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;en&quot;&gt;
+&lt;head&gt;
+&lt;meta charset=&quot;UTF-8&quot;&gt;
+&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;&gt;
+&lt;title&gt;SQL Server – Major Joins with Examples&lt;/title&gt;
+&lt;style&gt;
+*{box-sizing:border-box}body{margin:0;background:#f4f6fa;color:#172033;font:16px/1.65 &quot;Segoe UI&quot;,Arial,sans-serif}
+header{background:#183b72;color:#fff;padding:42px max(22px,7vw)}header h1{margin:0;font-size:clamp(2rem,4vw,3rem)}header p{margin:8px 0 0;color:#e2ebff}
+main{max-width:1000px;margin:28px auto;padding:0 20px 50px}.box,section,nav{background:#fff;border:1px solid #dce3ee;border-radius:12px;padding:22px;margin:18px 0}
+nav a{color:#2457b8;text-decoration:none;font-weight:600;margin:5px 15px 5px 0;display:inline-block}
+h2{margin:0 0 12px;color:#183b72}h3{margin-bottom:6px}pre{background:#101827;color:#edf2fa;border-radius:8px;padding:16px;overflow:auto;font:14px/1.55 Consolas,monospace}
+table{border-collapse:collapse;width:100%;margin:12px 0}th,td{border:1px solid #dce3ee;padding:9px;text-align:left}th{background:#edf3ff}
+.note{background:#fff6df;border-left:4px solid #d69b19;padding:12px;margin:12px 0;border-radius:5px}.result{background:#edf8f0;border-left:4px solid #29965a;padding:12px;margin:12px 0;border-radius:5px}
+footer{text-align:center;color:#687386;padding:20px}
+@media print{body{background:#fff}header{padding:25px}section{break-inside:avoid}pre{white-space:pre-wrap}}
+&lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;header&gt;
+&lt;h1&gt;SQL Server Joins&lt;/h1&gt;
+&lt;p&gt;Learn the five major JOIN types supported by Microsoft SQL Server, with syntax, sample data, examples, and expected results.&lt;/p&gt;
+&lt;/header&gt;
+&lt;main&gt;
+&lt;nav&gt;&lt;strong&gt;Contents:&lt;/strong&gt;&lt;br&gt;
+&lt;a href=&quot;#setup&quot;&gt;Sample tables&lt;/a&gt;&lt;a href=&quot;#inner&quot;&gt;INNER JOIN&lt;/a&gt;&lt;a href=&quot;#left&quot;&gt;LEFT JOIN&lt;/a&gt;&lt;a href=&quot;#right&quot;&gt;RIGHT JOIN&lt;/a&gt;&lt;a href=&quot;#full&quot;&gt;FULL OUTER JOIN&lt;/a&gt;&lt;a href=&quot;#cross&quot;&gt;CROSS JOIN&lt;/a&gt;&lt;a href=&quot;#summary&quot;&gt;Quick summary&lt;/a&gt;&lt;/nav&gt;
+
+&lt;section&gt;
+&lt;h2&gt;1. What is a JOIN?&lt;/h2&gt;
+&lt;p&gt;A JOIN combines rows from two or more tables using a related column. In the examples below, Employees and Departments are related through &lt;code&gt;DepartmentID&lt;/code&gt;.&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;The five major JOIN types covered in this guide:&lt;/strong&gt; INNER JOIN, LEFT JOIN, RIGHT JOIN, FULL OUTER JOIN, and CROSS JOIN.&lt;/p&gt;
+&lt;/section&gt;
+
+&lt;section id=&quot;setup&quot;&gt;
+&lt;h2&gt;2. Create sample tables and insert data&lt;/h2&gt;
+&lt;p&gt;Run this setup script in your SQL Server database before running the JOIN examples.&lt;/p&gt;
+&lt;pre&gt;DROP TABLE IF EXISTS dbo.Employees;
+DROP TABLE IF EXISTS dbo.Departments;
+
+CREATE TABLE dbo.Departments
+(
+    DepartmentID   INT PRIMARY KEY,
+    DepartmentName VARCHAR(50)
+);
+
+CREATE TABLE dbo.Employees
+(
+    EmployeeID   INT PRIMARY KEY,
+    EmployeeName VARCHAR(50),
+    DepartmentID INT NULL
+);
+
+INSERT INTO dbo.Departments (DepartmentID, DepartmentName)
+VALUES
+(10, &#x27;IT&#x27;),
+(20, &#x27;HR&#x27;),
+(30, &#x27;Finance&#x27;),
+(40, &#x27;Sales&#x27;);
+
+INSERT INTO dbo.Employees (EmployeeID, EmployeeName, DepartmentID)
+VALUES
+(1, &#x27;Asha&#x27;, 10),
+(2, &#x27;Ravi&#x27;, 10),
+(3, &#x27;Neha&#x27;, 20),
+(4, &#x27;Imran&#x27;, NULL),
+(5, &#x27;John&#x27;, 50);&lt;/pre&gt;
+&lt;h3&gt;Employees table&lt;/h3&gt;
+&lt;table&gt;&lt;tr&gt;&lt;th&gt;EmployeeID&lt;/th&gt;&lt;th&gt;EmployeeName&lt;/th&gt;&lt;th&gt;DepartmentID&lt;/th&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;1&lt;/td&gt;&lt;td&gt;Asha&lt;/td&gt;&lt;td&gt;10&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;2&lt;/td&gt;&lt;td&gt;Ravi&lt;/td&gt;&lt;td&gt;10&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;3&lt;/td&gt;&lt;td&gt;Neha&lt;/td&gt;&lt;td&gt;20&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;4&lt;/td&gt;&lt;td&gt;Imran&lt;/td&gt;&lt;td&gt;NULL&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;5&lt;/td&gt;&lt;td&gt;John&lt;/td&gt;&lt;td&gt;50&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;
+&lt;h3&gt;Departments table&lt;/h3&gt;
+&lt;table&gt;&lt;tr&gt;&lt;th&gt;DepartmentID&lt;/th&gt;&lt;th&gt;DepartmentName&lt;/th&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;10&lt;/td&gt;&lt;td&gt;IT&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;20&lt;/td&gt;&lt;td&gt;HR&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;30&lt;/td&gt;&lt;td&gt;Finance&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;40&lt;/td&gt;&lt;td&gt;Sales&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;
+&lt;div class=&quot;note&quot;&gt;Notice: Imran has a NULL DepartmentID, John has DepartmentID 50 (no matching department), and Finance and Sales have no employees. These rows help demonstrate outer joins.&lt;/div&gt;
+&lt;/section&gt;
+
+&lt;section id=&quot;inner&quot;&gt;
+&lt;h2&gt;3. INNER JOIN&lt;/h2&gt;
+&lt;p&gt;&lt;strong&gt;Definition:&lt;/strong&gt; Returns only rows that have matching values in both tables. Non-matching rows are excluded.&lt;/p&gt;
+&lt;h3&gt;Syntax&lt;/h3&gt;
+&lt;pre&gt;SELECT columns
+FROM Table1
+INNER JOIN Table2
+    ON Table1.CommonColumn = Table2.CommonColumn;&lt;/pre&gt;
+&lt;h3&gt;Example&lt;/h3&gt;
+&lt;pre&gt;SELECT
+    e.EmployeeID,
+    e.EmployeeName,
+    d.DepartmentName
+FROM dbo.Employees AS e
+INNER JOIN dbo.Departments AS d
+    ON e.DepartmentID = d.DepartmentID
+ORDER BY e.EmployeeID;&lt;/pre&gt;
+&lt;h3&gt;Expected result&lt;/h3&gt;
+&lt;table&gt;&lt;tr&gt;&lt;th&gt;EmployeeID&lt;/th&gt;&lt;th&gt;EmployeeName&lt;/th&gt;&lt;th&gt;DepartmentName&lt;/th&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;1&lt;/td&gt;&lt;td&gt;Asha&lt;/td&gt;&lt;td&gt;IT&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;2&lt;/td&gt;&lt;td&gt;Ravi&lt;/td&gt;&lt;td&gt;IT&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;3&lt;/td&gt;&lt;td&gt;Neha&lt;/td&gt;&lt;td&gt;HR&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;
+&lt;div class=&quot;result&quot;&gt;Only employees with a matching department are returned.&lt;/div&gt;
+&lt;/section&gt;
+
+&lt;section id=&quot;left&quot;&gt;
+&lt;h2&gt;4. LEFT JOIN (LEFT OUTER JOIN)&lt;/h2&gt;
+&lt;p&gt;&lt;strong&gt;Definition:&lt;/strong&gt; Returns all rows from the left table and matching rows from the right table. If there is no match, right-table columns return NULL.&lt;/p&gt;
+&lt;h3&gt;Example&lt;/h3&gt;
+&lt;pre&gt;SELECT
+    e.EmployeeID,
+    e.EmployeeName,
+    d.DepartmentName
+FROM dbo.Employees AS e
+LEFT JOIN dbo.Departments AS d
+    ON e.DepartmentID = d.DepartmentID
+ORDER BY e.EmployeeID;&lt;/pre&gt;
+&lt;h3&gt;Expected result&lt;/h3&gt;
+&lt;table&gt;&lt;tr&gt;&lt;th&gt;EmployeeID&lt;/th&gt;&lt;th&gt;EmployeeName&lt;/th&gt;&lt;th&gt;DepartmentName&lt;/th&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;1&lt;/td&gt;&lt;td&gt;Asha&lt;/td&gt;&lt;td&gt;IT&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;2&lt;/td&gt;&lt;td&gt;Ravi&lt;/td&gt;&lt;td&gt;IT&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;3&lt;/td&gt;&lt;td&gt;Neha&lt;/td&gt;&lt;td&gt;HR&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;4&lt;/td&gt;&lt;td&gt;Imran&lt;/td&gt;&lt;td&gt;NULL&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;5&lt;/td&gt;&lt;td&gt;John&lt;/td&gt;&lt;td&gt;NULL&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;
+&lt;h3&gt;Use case: Find employees without a matching department&lt;/h3&gt;
+&lt;pre&gt;SELECT e.EmployeeID, e.EmployeeName
+FROM dbo.Employees AS e
+LEFT JOIN dbo.Departments AS d
+    ON e.DepartmentID = d.DepartmentID
+WHERE d.DepartmentID IS NULL;&lt;/pre&gt;
+&lt;div class=&quot;result&quot;&gt;Result: Imran and John.&lt;/div&gt;
+&lt;/section&gt;
+
+&lt;section id=&quot;right&quot;&gt;
+&lt;h2&gt;5. RIGHT JOIN (RIGHT OUTER JOIN)&lt;/h2&gt;
+&lt;p&gt;&lt;strong&gt;Definition:&lt;/strong&gt; Returns all rows from the right table and matching rows from the left table. If there is no match, left-table columns return NULL.&lt;/p&gt;
+&lt;h3&gt;Example&lt;/h3&gt;
+&lt;pre&gt;SELECT
+    e.EmployeeName,
+    d.DepartmentID,
+    d.DepartmentName
+FROM dbo.Employees AS e
+RIGHT JOIN dbo.Departments AS d
+    ON e.DepartmentID = d.DepartmentID
+ORDER BY d.DepartmentID, e.EmployeeName;&lt;/pre&gt;
+&lt;h3&gt;Expected result&lt;/h3&gt;
+&lt;table&gt;&lt;tr&gt;&lt;th&gt;EmployeeName&lt;/th&gt;&lt;th&gt;DepartmentID&lt;/th&gt;&lt;th&gt;DepartmentName&lt;/th&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;Asha&lt;/td&gt;&lt;td&gt;10&lt;/td&gt;&lt;td&gt;IT&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;Ravi&lt;/td&gt;&lt;td&gt;10&lt;/td&gt;&lt;td&gt;IT&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;Neha&lt;/td&gt;&lt;td&gt;20&lt;/td&gt;&lt;td&gt;HR&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;NULL&lt;/td&gt;&lt;td&gt;30&lt;/td&gt;&lt;td&gt;Finance&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;NULL&lt;/td&gt;&lt;td&gt;40&lt;/td&gt;&lt;td&gt;Sales&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;
+&lt;div class=&quot;result&quot;&gt;All departments are returned, including departments that do not have employees.&lt;/div&gt;
+&lt;/section&gt;
+
+&lt;section id=&quot;full&quot;&gt;
+&lt;h2&gt;6. FULL OUTER JOIN&lt;/h2&gt;
+&lt;p&gt;&lt;strong&gt;Definition:&lt;/strong&gt; Returns all rows from both tables. Matching rows are combined; unmatched rows from either table are also returned, with NULL in the columns from the other table.&lt;/p&gt;
+&lt;h3&gt;Example&lt;/h3&gt;
+&lt;pre&gt;SELECT
+    e.EmployeeID,
+    e.EmployeeName,
+    d.DepartmentID,
+    d.DepartmentName
+FROM dbo.Employees AS e
+FULL OUTER JOIN dbo.Departments AS d
+    ON e.DepartmentID = d.DepartmentID
+ORDER BY COALESCE(e.DepartmentID, d.DepartmentID),
+         e.EmployeeID;&lt;/pre&gt;
+&lt;h3&gt;Expected result&lt;/h3&gt;
+&lt;table&gt;&lt;tr&gt;&lt;th&gt;EmployeeID&lt;/th&gt;&lt;th&gt;EmployeeName&lt;/th&gt;&lt;th&gt;DepartmentID&lt;/th&gt;&lt;th&gt;DepartmentName&lt;/th&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;1&lt;/td&gt;&lt;td&gt;Asha&lt;/td&gt;&lt;td&gt;10&lt;/td&gt;&lt;td&gt;IT&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;2&lt;/td&gt;&lt;td&gt;Ravi&lt;/td&gt;&lt;td&gt;10&lt;/td&gt;&lt;td&gt;IT&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;3&lt;/td&gt;&lt;td&gt;Neha&lt;/td&gt;&lt;td&gt;20&lt;/td&gt;&lt;td&gt;HR&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;NULL&lt;/td&gt;&lt;td&gt;NULL&lt;/td&gt;&lt;td&gt;30&lt;/td&gt;&lt;td&gt;Finance&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;NULL&lt;/td&gt;&lt;td&gt;NULL&lt;/td&gt;&lt;td&gt;40&lt;/td&gt;&lt;td&gt;Sales&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;4&lt;/td&gt;&lt;td&gt;Imran&lt;/td&gt;&lt;td&gt;NULL&lt;/td&gt;&lt;td&gt;NULL&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;5&lt;/td&gt;&lt;td&gt;John&lt;/td&gt;&lt;td&gt;NULL&lt;/td&gt;&lt;td&gt;NULL&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;
+&lt;div class=&quot;result&quot;&gt;Both matched and unmatched records from both tables are returned.&lt;/div&gt;
+&lt;/section&gt;
+
+&lt;section id=&quot;cross&quot;&gt;
+&lt;h2&gt;7. CROSS JOIN&lt;/h2&gt;
+&lt;p&gt;&lt;strong&gt;Definition:&lt;/strong&gt; Returns every possible combination of rows from the two tables. It does not use an ON condition.&lt;/p&gt;
+&lt;h3&gt;Example&lt;/h3&gt;
+&lt;pre&gt;SELECT
+    e.EmployeeName,
+    d.DepartmentName
+FROM dbo.Employees AS e
+CROSS JOIN dbo.Departments AS d
+ORDER BY e.EmployeeName, d.DepartmentName;&lt;/pre&gt;
+&lt;p&gt;&lt;strong&gt;Expected row count:&lt;/strong&gt; 5 employees × 4 departments = 20 rows.&lt;/p&gt;
+&lt;h3&gt;Another simple example&lt;/h3&gt;
+&lt;pre&gt;SELECT s.SizeName, c.ColorName
+FROM (VALUES (&#x27;Small&#x27;), (&#x27;Medium&#x27;), (&#x27;Large&#x27;)) AS s(SizeName)
+CROSS JOIN (VALUES (&#x27;Red&#x27;), (&#x27;Blue&#x27;)) AS c(ColorName);&lt;/pre&gt;
+&lt;div class=&quot;note&quot;&gt;Use CROSS JOIN carefully. The number of output rows is the product of the row counts in both input tables.&lt;/div&gt;
+&lt;/section&gt;
+
+&lt;section id=&quot;summary&quot;&gt;
+&lt;h2&gt;8. Quick comparison of all five joins&lt;/h2&gt;
+&lt;table&gt;&lt;tr&gt;&lt;th&gt;JOIN type&lt;/th&gt;&lt;th&gt;Rows returned&lt;/th&gt;&lt;th&gt;Simple meaning&lt;/th&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;INNER JOIN&lt;/td&gt;&lt;td&gt;Matching rows only&lt;/td&gt;&lt;td&gt;Common records in both tables&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;LEFT JOIN&lt;/td&gt;&lt;td&gt;All left + matching right&lt;/td&gt;&lt;td&gt;Keep every left-table row&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;RIGHT JOIN&lt;/td&gt;&lt;td&gt;All right + matching left&lt;/td&gt;&lt;td&gt;Keep every right-table row&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;FULL OUTER JOIN&lt;/td&gt;&lt;td&gt;All rows from both tables&lt;/td&gt;&lt;td&gt;Keep everything from both sides&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;CROSS JOIN&lt;/td&gt;&lt;td&gt;Every possible combination&lt;/td&gt;&lt;td&gt;Cartesian product&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;
+&lt;h3&gt;Important interview points&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;code&gt;OUTER&lt;/code&gt; is optional: &lt;code&gt;LEFT JOIN&lt;/code&gt; and &lt;code&gt;LEFT OUTER JOIN&lt;/code&gt; mean the same thing. The same applies to RIGHT and FULL.&lt;/li&gt;
+&lt;li&gt;JOIN results can contain duplicate rows when a key matches multiple rows. JOIN does not automatically remove duplicates.&lt;/li&gt;
+&lt;li&gt;Use table aliases to make queries easier to read.&lt;/li&gt;
+&lt;li&gt;For LEFT JOIN, a condition on the right table in the WHERE clause can filter out NULL rows. Understand whether the condition belongs in ON or WHERE.&lt;/li&gt;
+&lt;li&gt;SQL Server supports these five major join types shown in this document.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;/section&gt;
+&lt;footer&gt;SQL Server Major Joins — concise learning and interview reference.&lt;/footer&gt;
+&lt;/main&gt;
+&lt;/body&gt;
+&lt;/html&gt;"></iframe></section>
+<section class="panel" hidden><iframe title="Complete Joins Guide" srcdoc="&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;en&quot;&gt;
+&lt;head&gt;
+&lt;meta charset=&quot;UTF-8&quot;&gt;
+&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1.0&quot;&gt;
+&lt;title&gt;SQL Server Joins – Complete Guide with Examples&lt;/title&gt;
+&lt;style&gt;
+:root{--ink:#172033;--muted:#5b6475;--blue:#2457c5;--pale:#eef4ff;--line:#dce2ec;--code:#101827;--green:#eaf7ef;--amber:#fff6df}
+*{box-sizing:border-box}body{margin:0;background:#f5f7fb;color:var(--ink);font:16px/1.65 &quot;Segoe UI&quot;,Arial,sans-serif}
+header{background:linear-gradient(120deg,#14284b,#2457c5);color:white;padding:48px 7vw}
+header h1{font-size:clamp(2rem,4vw,3rem);margin:0 0 8px}header p{max-width:850px;margin:0;color:#e3ebff}
+main{max-width:1100px;margin:28px auto;padding:0 22px 60px}
+nav,.panel,section{background:white;border:1px solid var(--line);border-radius:12px;padding:22px;margin:18px 0}
+nav a{display:inline-block;color:var(--blue);text-decoration:none;margin:4px 14px 4px 0;font-weight:600}
+h2{margin-top:0;border-bottom:2px solid var(--pale);padding-bottom:9px}h3{margin-bottom:6px;color:#1c3974}
+p{margin:8px 0 12px}.muted{color:var(--muted)}code{font-family:Consolas,monospace}
+pre{background:var(--code);color:#e6edf7;padding:17px;border-radius:9px;overflow:auto;white-space:pre;line-height:1.5;font-size:14px}
+table{width:100%;border-collapse:collapse;margin:12px 0;font-size:14px}th,td{border:1px solid var(--line);padding:9px;text-align:left}th{background:var(--pale)}
+.note{background:var(--amber);padding:12px 15px;border-left:4px solid #d69b19;border-radius:6px;margin:12px 0}
+.good{background:var(--green);padding:12px 15px;border-left:4px solid #2b9a59;border-radius:6px;margin:12px 0}
+.pill{display:inline-block;background:#e8efff;color:#214ca5;border-radius:20px;padding:2px 10px;font-size:12px;font-weight:700}
+footer{text-align:center;color:var(--muted);padding:20px}
+@media print{body{background:white}header{padding:25px}nav{break-after:page}section{break-inside:avoid}pre{white-space:pre-wrap;overflow-wrap:anywhere}}
+&lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;header&gt;
+&lt;h1&gt;SQL Server Joins&lt;/h1&gt;
+&lt;p&gt;A practical, example-driven guide to combining rows from two or more tables in Microsoft SQL Server. Includes syntax, sample data, expected results, common patterns, and interview notes.&lt;/p&gt;
+&lt;/header&gt;
+&lt;main&gt;
+&lt;nav&gt;
+&lt;strong&gt;Contents:&lt;/strong&gt;&lt;br&gt;
+&lt;a href=&quot;#basics&quot;&gt;Join basics&lt;/a&gt;&lt;a href=&quot;#data&quot;&gt;Sample data&lt;/a&gt;&lt;a href=&quot;#inner&quot;&gt;INNER&lt;/a&gt;&lt;a href=&quot;#left&quot;&gt;LEFT&lt;/a&gt;&lt;a href=&quot;#right&quot;&gt;RIGHT&lt;/a&gt;&lt;a href=&quot;#full&quot;&gt;FULL&lt;/a&gt;&lt;a href=&quot;#cross&quot;&gt;CROSS&lt;/a&gt;&lt;a href=&quot;#self&quot;&gt;SELF&lt;/a&gt;&lt;a href=&quot;#semi&quot;&gt;Semi / Anti&lt;/a&gt;&lt;a href=&quot;#advanced&quot;&gt;Advanced&lt;/a&gt;&lt;a href=&quot;#tips&quot;&gt;Tips&lt;/a&gt;&lt;a href=&quot;#practice&quot;&gt;Practice&lt;/a&gt;
+&lt;/nav&gt;
+
+&lt;section id=&quot;basics&quot;&gt;
+&lt;h2&gt;1. What is a JOIN?&lt;/h2&gt;
+&lt;p&gt;A JOIN combines rows from tables using a related column or a condition. For example, an employee row can be matched to a department row through &lt;code&gt;DepartmentID&lt;/code&gt;.&lt;/p&gt;
+&lt;table&gt;&lt;tr&gt;&lt;th&gt;Join&lt;/th&gt;&lt;th&gt;What it returns&lt;/th&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;INNER JOIN&lt;/td&gt;&lt;td&gt;Only rows that match in both tables.&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;LEFT (OUTER) JOIN&lt;/td&gt;&lt;td&gt;Every row from the left table and matching rows from the right; unmatched right columns are NULL.&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;RIGHT (OUTER) JOIN&lt;/td&gt;&lt;td&gt;Every row from the right table and matching rows from the left; unmatched left columns are NULL.&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;FULL (OUTER) JOIN&lt;/td&gt;&lt;td&gt;All rows from both tables; matched rows are combined and unmatched columns are NULL.&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;CROSS JOIN&lt;/td&gt;&lt;td&gt;Every possible combination of rows (Cartesian product).&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;SELF JOIN&lt;/td&gt;&lt;td&gt;A table joined to itself using aliases.&lt;/td&gt;&lt;/tr&gt;
+&lt;/table&gt;
+&lt;div class=&quot;note&quot;&gt;&lt;strong&gt;Important:&lt;/strong&gt; SQL Server supports the join types above. It does not support &lt;code&gt;NATURAL JOIN&lt;/code&gt; syntax. Use an explicit &lt;code&gt;ON&lt;/code&gt; condition instead.&lt;/div&gt;
+&lt;/section&gt;
+
+&lt;section id=&quot;data&quot;&gt;
+&lt;h2&gt;2. Create sample tables and data&lt;/h2&gt;
+&lt;p&gt;Run this setup once in a test database. The examples below use these tables and values.&lt;/p&gt;
+&lt;pre&gt;DROP TABLE IF EXISTS dbo.Employees;
+DROP TABLE IF EXISTS dbo.Departments;
+
+CREATE TABLE dbo.Departments
+(
+    DepartmentID   INT PRIMARY KEY,
+    DepartmentName VARCHAR(50) NOT NULL
+);
+
+CREATE TABLE dbo.Employees
+(
+    EmployeeID   INT PRIMARY KEY,
+    EmployeeName VARCHAR(50) NOT NULL,
+    DepartmentID INT NULL,
+    ManagerID    INT NULL,
+    Salary       DECIMAL(10,2) NOT NULL
+);
+
+INSERT INTO dbo.Departments (DepartmentID, DepartmentName)
+VALUES (10, &#x27;IT&#x27;), (20, &#x27;HR&#x27;), (30, &#x27;Finance&#x27;), (40, &#x27;Sales&#x27;);
+
+INSERT INTO dbo.Employees
+    (EmployeeID, EmployeeName, DepartmentID, ManagerID, Salary)
+VALUES
+    (1, &#x27;Asha&#x27;, 10, NULL, 90000),
+    (2, &#x27;Ravi&#x27;, 10, 1,    65000),
+    (3, &#x27;Neha&#x27;, 20, 1,    70000),
+    (4, &#x27;Imran&#x27;, NULL, 1, 55000),
+    (5, &#x27;John&#x27;, 50, 2,    60000);&lt;/pre&gt;
+&lt;p&gt;Departments 30 and 40 have no employees. Employee Imran has no department, and John refers to DepartmentID 50, which is not present in Departments. These unmatched rows make outer joins easier to understand.&lt;/p&gt;
+&lt;table&gt;&lt;tr&gt;&lt;th&gt;Employees&lt;/th&gt;&lt;th&gt;EmployeeName&lt;/th&gt;&lt;th&gt;DepartmentID&lt;/th&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;1&lt;/td&gt;&lt;td&gt;Asha&lt;/td&gt;&lt;td&gt;10&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;2&lt;/td&gt;&lt;td&gt;Ravi&lt;/td&gt;&lt;td&gt;10&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;3&lt;/td&gt;&lt;td&gt;Neha&lt;/td&gt;&lt;td&gt;20&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;4&lt;/td&gt;&lt;td&gt;Imran&lt;/td&gt;&lt;td&gt;NULL&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;5&lt;/td&gt;&lt;td&gt;John&lt;/td&gt;&lt;td&gt;50&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;
+&lt;table&gt;&lt;tr&gt;&lt;th&gt;Departments&lt;/th&gt;&lt;th&gt;DepartmentName&lt;/th&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;10&lt;/td&gt;&lt;td&gt;IT&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;20&lt;/td&gt;&lt;td&gt;HR&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;30&lt;/td&gt;&lt;td&gt;Finance&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;40&lt;/td&gt;&lt;td&gt;Sales&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;
+&lt;/section&gt;
+
+&lt;section id=&quot;inner&quot;&gt;
+&lt;h2&gt;3. INNER JOIN &lt;span class=&quot;pill&quot;&gt;Matching rows only&lt;/span&gt;&lt;/h2&gt;
+&lt;p&gt;Returns rows where the join condition is true in both tables. Employees without a matching department and departments without employees are excluded.&lt;/p&gt;
+&lt;pre&gt;SELECT
+    e.EmployeeID,
+    e.EmployeeName,
+    d.DepartmentName
+FROM dbo.Employees AS e
+INNER JOIN dbo.Departments AS d
+    ON e.DepartmentID = d.DepartmentID
+ORDER BY e.EmployeeID;&lt;/pre&gt;
+&lt;table&gt;&lt;tr&gt;&lt;th&gt;EmployeeID&lt;/th&gt;&lt;th&gt;EmployeeName&lt;/th&gt;&lt;th&gt;DepartmentName&lt;/th&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;1&lt;/td&gt;&lt;td&gt;Asha&lt;/td&gt;&lt;td&gt;IT&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;2&lt;/td&gt;&lt;td&gt;Ravi&lt;/td&gt;&lt;td&gt;IT&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;3&lt;/td&gt;&lt;td&gt;Neha&lt;/td&gt;&lt;td&gt;HR&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;
+&lt;div class=&quot;good&quot;&gt;Use case: show employees who are assigned to a valid department.&lt;/div&gt;
+&lt;/section&gt;
+
+&lt;section id=&quot;left&quot;&gt;
+&lt;h2&gt;4. LEFT JOIN / LEFT OUTER JOIN &lt;span class=&quot;pill&quot;&gt;All left rows&lt;/span&gt;&lt;/h2&gt;
+&lt;p&gt;Returns every employee. If no department matches, the department columns contain NULL.&lt;/p&gt;
+&lt;pre&gt;SELECT
+    e.EmployeeID,
+    e.EmployeeName,
+    e.DepartmentID,
+    d.DepartmentName
+FROM dbo.Employees AS e
+LEFT JOIN dbo.Departments AS d
+    ON e.DepartmentID = d.DepartmentID
+ORDER BY e.EmployeeID;&lt;/pre&gt;
+&lt;table&gt;&lt;tr&gt;&lt;th&gt;Employee&lt;/th&gt;&lt;th&gt;DepartmentName&lt;/th&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;Asha&lt;/td&gt;&lt;td&gt;IT&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;Ravi&lt;/td&gt;&lt;td&gt;IT&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;Neha&lt;/td&gt;&lt;td&gt;HR&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;Imran&lt;/td&gt;&lt;td&gt;NULL&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;John&lt;/td&gt;&lt;td&gt;NULL&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;
+&lt;h3&gt;Find employees with no matching department&lt;/h3&gt;
+&lt;pre&gt;SELECT e.EmployeeID, e.EmployeeName
+FROM dbo.Employees AS e
+LEFT JOIN dbo.Departments AS d
+    ON e.DepartmentID = d.DepartmentID
+WHERE d.DepartmentID IS NULL;&lt;/pre&gt;
+&lt;p&gt;Result: Imran and John.&lt;/p&gt;
+&lt;/section&gt;
+
+&lt;section id=&quot;right&quot;&gt;
+&lt;h2&gt;5. RIGHT JOIN / RIGHT OUTER JOIN &lt;span class=&quot;pill&quot;&gt;All right rows&lt;/span&gt;&lt;/h2&gt;
+&lt;p&gt;Returns every department, including departments that have no employees.&lt;/p&gt;
+&lt;pre&gt;SELECT
+    e.EmployeeName,
+    d.DepartmentID,
+    d.DepartmentName
+FROM dbo.Employees AS e
+RIGHT JOIN dbo.Departments AS d
+    ON e.DepartmentID = d.DepartmentID
+ORDER BY d.DepartmentID, e.EmployeeName;&lt;/pre&gt;
+&lt;p&gt;Result includes Asha and Ravi in IT, Neha in HR, plus Finance and Sales with NULL employee names.&lt;/p&gt;
+&lt;div class=&quot;note&quot;&gt;Many developers prefer rewriting RIGHT JOIN as LEFT JOIN by swapping table order. Both are valid; consistent LEFT JOIN usage can make query reading easier.&lt;/div&gt;
+&lt;/section&gt;
+
+&lt;section id=&quot;full&quot;&gt;
+&lt;h2&gt;6. FULL OUTER JOIN &lt;span class=&quot;pill&quot;&gt;All rows from both&lt;/span&gt;&lt;/h2&gt;
+&lt;p&gt;Returns matching rows plus unmatched employees and unmatched departments.&lt;/p&gt;
+&lt;pre&gt;SELECT
+    e.EmployeeName,
+    e.DepartmentID AS EmployeeDepartmentID,
+    d.DepartmentID AS ExistingDepartmentID,
+    d.DepartmentName
+FROM dbo.Employees AS e
+FULL OUTER JOIN dbo.Departments AS d
+    ON e.DepartmentID = d.DepartmentID
+ORDER BY COALESCE(e.DepartmentID, d.DepartmentID);&lt;/pre&gt;
+&lt;p&gt;Result includes the three matching employees, Imran and John as unmatched employee rows, and Finance and Sales as unmatched department rows.&lt;/p&gt;
+&lt;div class=&quot;good&quot;&gt;Use case: compare two lists or systems and identify records that exist on either side, including records missing from one side.&lt;/div&gt;
+&lt;/section&gt;
+
+&lt;section id=&quot;cross&quot;&gt;
+&lt;h2&gt;7. CROSS JOIN &lt;span class=&quot;pill&quot;&gt;Every combination&lt;/span&gt;&lt;/h2&gt;
+&lt;p&gt;Pairs every row in the first table with every row in the second. With 5 employees and 4 departments, the result has 20 rows.&lt;/p&gt;
+&lt;pre&gt;SELECT
+    e.EmployeeName,
+    d.DepartmentName
+FROM dbo.Employees AS e
+CROSS JOIN dbo.Departments AS d
+ORDER BY e.EmployeeName, d.DepartmentName;&lt;/pre&gt;
+&lt;p&gt;There is no &lt;code&gt;ON&lt;/code&gt; clause. Use carefully because the result size is the product of the input row counts.&lt;/p&gt;
+&lt;h3&gt;Small example&lt;/h3&gt;
+&lt;pre&gt;SELECT x.SizeName, y.ColorName
+FROM (VALUES (&#x27;S&#x27;), (&#x27;M&#x27;), (&#x27;L&#x27;)) AS x(SizeName)
+CROSS JOIN (VALUES (&#x27;Red&#x27;), (&#x27;Blue&#x27;)) AS y(ColorName);&lt;/pre&gt;
+&lt;p&gt;Result: six size-and-color combinations.&lt;/p&gt;
+&lt;/section&gt;
+
+&lt;section id=&quot;self&quot;&gt;
+&lt;h2&gt;8. SELF JOIN &lt;span class=&quot;pill&quot;&gt;Same table twice&lt;/span&gt;&lt;/h2&gt;
+&lt;p&gt;A self join uses aliases to treat one table as two logical inputs. A common example is an employee-to-manager relationship.&lt;/p&gt;
+&lt;pre&gt;SELECT
+    e.EmployeeName AS Employee,
+    m.EmployeeName AS Manager
+FROM dbo.Employees AS e
+LEFT JOIN dbo.Employees AS m
+    ON e.ManagerID = m.EmployeeID
+ORDER BY e.EmployeeID;&lt;/pre&gt;
+&lt;p&gt;Asha has no manager, while Ravi, Neha and Imran report to Asha, and John reports to Ravi.&lt;/p&gt;
+&lt;div class=&quot;note&quot;&gt;A self join is not a separate SQL join operator. It is a pattern that can use INNER JOIN, LEFT JOIN, or another join type.&lt;/div&gt;
+&lt;/section&gt;
+
+&lt;section id=&quot;semi&quot;&gt;
+&lt;h2&gt;9. Semi JOIN pattern — EXISTS&lt;/h2&gt;
+&lt;p&gt;SQL Server has no &lt;code&gt;SEMI JOIN&lt;/code&gt; keyword. Use &lt;code&gt;EXISTS&lt;/code&gt; to return left-side rows for which at least one matching right-side row exists. Each employee appears only once, even if multiple matches exist.&lt;/p&gt;
+&lt;pre&gt;SELECT e.EmployeeID, e.EmployeeName
+FROM dbo.Employees AS e
+WHERE EXISTS
+(
+    SELECT 1
+    FROM dbo.Departments AS d
+    WHERE d.DepartmentID = e.DepartmentID
+);&lt;/pre&gt;
+&lt;h2&gt;10. Anti JOIN pattern — NOT EXISTS&lt;/h2&gt;
+&lt;p&gt;Returns left-side rows for which no matching right-side row exists.&lt;/p&gt;
+&lt;pre&gt;SELECT e.EmployeeID, e.EmployeeName
+FROM dbo.Employees AS e
+WHERE NOT EXISTS
+(
+    SELECT 1
+    FROM dbo.Departments AS d
+    WHERE d.DepartmentID = e.DepartmentID
+);&lt;/pre&gt;
+&lt;p&gt;Result: Imran and John. This is often a clear and NULL-safe way to find unmatched rows.&lt;/p&gt;
+&lt;h3&gt;LEFT JOIN ... IS NULL alternative&lt;/h3&gt;
+&lt;pre&gt;SELECT e.EmployeeID, e.EmployeeName
+FROM dbo.Employees AS e
+LEFT JOIN dbo.Departments AS d
+    ON d.DepartmentID = e.DepartmentID
+WHERE d.DepartmentID IS NULL;&lt;/pre&gt;
+&lt;div class=&quot;note&quot;&gt;For this pattern, test a non-nullable right-side key (such as a primary key) in the IS NULL filter. Avoid NOT IN when the subquery can return NULL, because NULL can change its results.&lt;/div&gt;
+&lt;/section&gt;
+
+&lt;section id=&quot;advanced&quot;&gt;
+&lt;h2&gt;11. Equi JOIN and Non-Equi JOIN&lt;/h2&gt;
+&lt;h3&gt;Equi JOIN&lt;/h3&gt;
+&lt;p&gt;An equi join uses equality (&lt;code&gt;=&lt;/code&gt;) in the join condition. The INNER and OUTER JOIN examples above are equi joins.&lt;/p&gt;
+&lt;pre&gt;SELECT e.EmployeeName, d.DepartmentName
+FROM dbo.Employees AS e
+JOIN dbo.Departments AS d
+    ON e.DepartmentID = d.DepartmentID;&lt;/pre&gt;
+&lt;h3&gt;Non-Equi JOIN&lt;/h3&gt;
+&lt;p&gt;A non-equi join uses a condition other than equality, such as a range comparison. Example: match each employee salary to a salary band.&lt;/p&gt;
+&lt;pre&gt;WITH SalaryBands AS
+(
+    SELECT *
+    FROM (VALUES
+        (1, &#x27;Entry&#x27;,  0,     59999),
+        (2, &#x27;Mid&#x27;,    60000, 79999),
+        (3, &#x27;Senior&#x27;, 80000, 999999)
+    ) AS b(BandID, BandName, MinSalary, MaxSalary)
+)
+SELECT e.EmployeeName, e.Salary, b.BandName
+FROM dbo.Employees AS e
+JOIN SalaryBands AS b
+    ON e.Salary BETWEEN b.MinSalary AND b.MaxSalary
+ORDER BY e.EmployeeID;&lt;/pre&gt;
+&lt;h2&gt;12. CROSS APPLY and OUTER APPLY&lt;/h2&gt;
+&lt;p&gt;&lt;code&gt;APPLY&lt;/code&gt; evaluates a table expression for each row on its left. It is commonly used with correlated subqueries and table-valued functions.&lt;/p&gt;
+&lt;h3&gt;CROSS APPLY&lt;/h3&gt;
+&lt;p&gt;Returns left rows only when the applied expression returns rows.&lt;/p&gt;
+&lt;pre&gt;SELECT e.EmployeeName, x.DepartmentName
+FROM dbo.Employees AS e
+CROSS APPLY
+(
+    SELECT d.DepartmentName
+    FROM dbo.Departments AS d
+    WHERE d.DepartmentID = e.DepartmentID
+) AS x;&lt;/pre&gt;
+&lt;h3&gt;OUTER APPLY&lt;/h3&gt;
+&lt;p&gt;Preserves every left row; applied columns are NULL when the expression returns no rows.&lt;/p&gt;
+&lt;pre&gt;SELECT e.EmployeeName, x.DepartmentName
+FROM dbo.Employees AS e
+OUTER APPLY
+(
+    SELECT d.DepartmentName
+    FROM dbo.Departments AS d
+    WHERE d.DepartmentID = e.DepartmentID
+) AS x;&lt;/pre&gt;
+&lt;p&gt;For these particular examples, CROSS APPLY behaves similarly to an INNER JOIN and OUTER APPLY similarly to a LEFT JOIN. APPLY is especially useful when the right-side expression needs values from each left-side row.&lt;/p&gt;
+&lt;/section&gt;
+
+&lt;section id=&quot;tips&quot;&gt;
+&lt;h2&gt;13. Important JOIN tips and common mistakes&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Always qualify columns:&lt;/strong&gt; use &lt;code&gt;e.DepartmentID&lt;/code&gt; rather than an ambiguous unqualified column name.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Use meaningful aliases:&lt;/strong&gt; &lt;code&gt;e&lt;/code&gt; for Employees and &lt;code&gt;d&lt;/code&gt; for Departments.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Understand duplicates:&lt;/strong&gt; if a join key matches multiple rows on the other side, the result contains multiple combinations. A join does not automatically de-duplicate rows.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Be careful with WHERE on an outer join:&lt;/strong&gt; filtering a right-side column in WHERE can remove NULL-extended rows and make a LEFT JOIN behave like an INNER JOIN for that condition.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Put match criteria in ON when appropriate:&lt;/strong&gt; to keep all employees but match only IT departments, place the department filter in the ON clause.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Do not use DISTINCT to hide an incorrect join:&lt;/strong&gt; first check whether the join keys and table relationships are correct.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Index join columns where useful:&lt;/strong&gt; inspect execution plans and workload before adding indexes.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Use explicit syntax:&lt;/strong&gt; avoid old comma-separated joins; write JOIN ... ON.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;Outer join filter: ON versus WHERE&lt;/h3&gt;
+&lt;pre&gt;-- Keeps every employee; only IT is eligible to match.
+SELECT e.EmployeeName, d.DepartmentName
+FROM dbo.Employees AS e
+LEFT JOIN dbo.Departments AS d
+    ON d.DepartmentID = e.DepartmentID
+   AND d.DepartmentName = &#x27;IT&#x27;;
+
+-- Filters the final result to rows where the department is IT.
+-- Employees with no matching IT department are removed.
+SELECT e.EmployeeName, d.DepartmentName
+FROM dbo.Employees AS e
+LEFT JOIN dbo.Departments AS d
+    ON d.DepartmentID = e.DepartmentID
+WHERE d.DepartmentName = &#x27;IT&#x27;;&lt;/pre&gt;
+&lt;/section&gt;
+
+&lt;section id=&quot;practice&quot;&gt;
+&lt;h2&gt;14. Practice questions&lt;/h2&gt;
+&lt;ol&gt;
+&lt;li&gt;Display every employee with their department name, including employees with no department.&lt;/li&gt;
+&lt;li&gt;Display only employees who have a valid department.&lt;/li&gt;
+&lt;li&gt;Find departments that currently have no employees.&lt;/li&gt;
+&lt;li&gt;Find employees who do not have a matching department.&lt;/li&gt;
+&lt;li&gt;Display every possible employee-and-department combination.&lt;/li&gt;
+&lt;li&gt;Display each employee with their manager&#x27;s name.&lt;/li&gt;
+&lt;li&gt;Classify employees into salary bands using a range join.&lt;/li&gt;
+&lt;li&gt;Explain the difference between INNER JOIN and LEFT JOIN.&lt;/li&gt;
+&lt;li&gt;Explain why a LEFT JOIN can return more rows than the left table.&lt;/li&gt;
+&lt;li&gt;Explain the difference between EXISTS and IN, including NULL considerations.&lt;/li&gt;
+&lt;/ol&gt;
+&lt;h3&gt;Answers: departments with no employees&lt;/h3&gt;
+&lt;pre&gt;SELECT d.DepartmentID, d.DepartmentName
+FROM dbo.Departments AS d
+WHERE NOT EXISTS
+(
+    SELECT 1
+    FROM dbo.Employees AS e
+    WHERE e.DepartmentID = d.DepartmentID
+);&lt;/pre&gt;
+&lt;p&gt;Expected result: Finance and Sales.&lt;/p&gt;
+&lt;/section&gt;
+
+&lt;section&gt;
+&lt;h2&gt;15. Quick revision&lt;/h2&gt;
+&lt;table&gt;&lt;tr&gt;&lt;th&gt;Requirement&lt;/th&gt;&lt;th&gt;Use&lt;/th&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;Only matching rows&lt;/td&gt;&lt;td&gt;INNER JOIN&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;All rows from first/left table&lt;/td&gt;&lt;td&gt;LEFT JOIN&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;All rows from second/right table&lt;/td&gt;&lt;td&gt;RIGHT JOIN&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;All rows from both tables&lt;/td&gt;&lt;td&gt;FULL OUTER JOIN&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;All possible combinations&lt;/td&gt;&lt;td&gt;CROSS JOIN&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;Compare rows within the same table&lt;/td&gt;&lt;td&gt;SELF JOIN pattern&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;Left rows with a match&lt;/td&gt;&lt;td&gt;EXISTS (semi-join pattern)&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;Left rows without a match&lt;/td&gt;&lt;td&gt;NOT EXISTS (anti-join pattern)&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;Correlated table expression per left row&lt;/td&gt;&lt;td&gt;CROSS APPLY / OUTER APPLY&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;
+&lt;div class=&quot;good&quot;&gt;&lt;strong&gt;Remember:&lt;/strong&gt; INNER, LEFT, RIGHT, FULL and CROSS are join operators. SELF, equi/non-equi, semi and anti describe common join patterns or condition styles. SQL Server uses explicit join syntax; it does not have a NATURAL JOIN keyword.&lt;/div&gt;
+&lt;/section&gt;
+&lt;footer&gt;SQL Server Joins — Learning reference with runnable T-SQL examples.&lt;/footer&gt;
+&lt;/main&gt;
+&lt;/body&gt;
+&lt;/html&gt;"></iframe></section>
+<section class="panel" hidden><iframe title="Query Writing Plan" srcdoc="&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;en&quot;&gt;
+&lt;head&gt;
+&lt;meta charset=&quot;UTF-8&quot;&gt;
+&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;&gt;
+&lt;title&gt;SQL Query Writing Plan – SQL Server Guide&lt;/title&gt;
+&lt;style&gt;
+*{box-sizing:border-box}body{margin:0;background:#f4f6fa;color:#182235;font:16px/1.65 &quot;Segoe UI&quot;,Arial,sans-serif}
+header{background:linear-gradient(120deg,#17345f,#285db4);color:#fff;padding:42px max(22px,7vw)}header h1{margin:0;font-size:clamp(2rem,4vw,3rem)}header p{max-width:850px;color:#e5edff;margin:8px 0 0}
+main{max-width:1050px;margin:28px auto;padding:0 20px 55px}nav,section{background:#fff;border:1px solid #dce3ed;border-radius:12px;padding:22px;margin:18px 0}
+nav a{display:inline-block;color:#2457b8;text-decoration:none;font-weight:600;margin:4px 14px 4px 0}
+h2{color:#183b72;margin:0 0 12px;border-bottom:2px solid #edf3ff;padding-bottom:8px}h3{color:#23477f;margin:18px 0 6px}
+pre{background:#101827;color:#e8eef8;padding:16px;border-radius:8px;overflow:auto;font:14px/1.55 Consolas,monospace}
+table{border-collapse:collapse;width:100%;margin:12px 0}th,td{border:1px solid #dce3ed;padding:9px;text-align:left}th{background:#edf3ff}
+.note{background:#fff6df;border-left:4px solid #d39a18;padding:12px 15px;border-radius:5px;margin:12px 0}
+.good{background:#edf8f0;border-left:4px solid #29965a;padding:12px 15px;border-radius:5px;margin:12px 0}
+.step{display:inline-block;background:#e8efff;color:#214b9b;padding:2px 9px;border-radius:20px;font-size:12px;font-weight:700}
+footer{text-align:center;color:#687386;padding:20px}
+@media print{body{background:#fff}header{padding:25px}section{break-inside:avoid}pre{white-space:pre-wrap}}
+&lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;header&gt;
+&lt;h1&gt;SQL Query Writing Plan&lt;/h1&gt;
+&lt;p&gt;A step-by-step method for understanding a SQL question, planning the logic, writing a query, validating the result, and improving performance in Microsoft SQL Server.&lt;/p&gt;
+&lt;/header&gt;
+&lt;main&gt;
+&lt;nav&gt;&lt;strong&gt;Contents:&lt;/strong&gt;&lt;br&gt;
+&lt;a href=&quot;#plan&quot;&gt;Writing plan&lt;/a&gt;&lt;a href=&quot;#setup&quot;&gt;Sample data&lt;/a&gt;&lt;a href=&quot;#select&quot;&gt;SELECT&lt;/a&gt;&lt;a href=&quot;#filter&quot;&gt;WHERE&lt;/a&gt;&lt;a href=&quot;#join&quot;&gt;JOIN&lt;/a&gt;&lt;a href=&quot;#aggregate&quot;&gt;GROUP BY&lt;/a&gt;&lt;a href=&quot;#having&quot;&gt;HAVING&lt;/a&gt;&lt;a href=&quot;#order&quot;&gt;ORDER BY&lt;/a&gt;&lt;a href=&quot;#advanced&quot;&gt;Subqueries &amp; CTEs&lt;/a&gt;&lt;a href=&quot;#debug&quot;&gt;Debugging&lt;/a&gt;&lt;a href=&quot;#performance&quot;&gt;Performance&lt;/a&gt;&lt;a href=&quot;#practice&quot;&gt;Practice&lt;/a&gt;
+&lt;/nav&gt;
+
+&lt;section id=&quot;plan&quot;&gt;
+&lt;h2&gt;1. Step-by-step SQL query writing plan&lt;/h2&gt;
+&lt;p&gt;Before writing SQL, convert the question into a clear set of requirements. Use this repeatable process.&lt;/p&gt;
+&lt;table&gt;
+&lt;tr&gt;&lt;th&gt;Step&lt;/th&gt;&lt;th&gt;Question to ask&lt;/th&gt;&lt;th&gt;SQL element&lt;/th&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;1. Understand&lt;/td&gt;&lt;td&gt;What exact output is required?&lt;/td&gt;&lt;td&gt;Define result columns and row meaning&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;2. Identify tables&lt;/td&gt;&lt;td&gt;Which table contains each required column?&lt;/td&gt;&lt;td&gt;FROM&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;3. Identify relationships&lt;/td&gt;&lt;td&gt;How are the tables connected?&lt;/td&gt;&lt;td&gt;JOIN ... ON&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;4. Filter rows&lt;/td&gt;&lt;td&gt;Which records should be included?&lt;/td&gt;&lt;td&gt;WHERE&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;5. Aggregate&lt;/td&gt;&lt;td&gt;Do I need totals, counts, averages, or groups?&lt;/td&gt;&lt;td&gt;GROUP BY&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;6. Filter groups&lt;/td&gt;&lt;td&gt;Should groups meet an aggregate condition?&lt;/td&gt;&lt;td&gt;HAVING&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;7. Sort&lt;/td&gt;&lt;td&gt;What order should the output use?&lt;/td&gt;&lt;td&gt;ORDER BY&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;8. Validate&lt;/td&gt;&lt;td&gt;Are row counts, NULLs, duplicates, and totals correct?&lt;/td&gt;&lt;td&gt;Test and compare&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;9. Optimize&lt;/td&gt;&lt;td&gt;Can the query run more efficiently?&lt;/td&gt;&lt;td&gt;Execution plan, indexes, query rewrite&lt;/td&gt;&lt;/tr&gt;
+&lt;/table&gt;
+&lt;h3&gt;SQL logical processing order&lt;/h3&gt;
+&lt;p&gt;SQL Server does not generally process a SELECT statement in the order in which its clauses are written. A simplified logical processing order is:&lt;/p&gt;
+&lt;pre&gt;1. FROM
+2. ON
+3. JOIN
+4. WHERE
+5. GROUP BY
+6. HAVING
+7. SELECT
+8. DISTINCT
+9. ORDER BY
+10. OFFSET / FETCH&lt;/pre&gt;
+&lt;div class=&quot;note&quot;&gt;This is the logical processing order, not necessarily the physical execution order chosen by the SQL Server optimizer.&lt;/div&gt;
+&lt;/section&gt;
+
+&lt;section id=&quot;setup&quot;&gt;
+&lt;h2&gt;2. Create sample tables and data&lt;/h2&gt;
+&lt;p&gt;Use the following sample database objects for the examples in this guide.&lt;/p&gt;
+&lt;pre&gt;DROP TABLE IF EXISTS dbo.Employees;
+DROP TABLE IF EXISTS dbo.Departments;
+
+CREATE TABLE dbo.Departments
+(
+    DepartmentID INT PRIMARY KEY,
+    DepartmentName VARCHAR(50)
+);
+
+CREATE TABLE dbo.Employees
+(
+    EmployeeID INT PRIMARY KEY,
+    EmployeeName VARCHAR(50),
+    DepartmentID INT NULL,
+    Salary DECIMAL(10,2),
+    City VARCHAR(50),
+    HireDate DATE
+);
+
+INSERT INTO dbo.Departments
+VALUES
+(10, &#x27;IT&#x27;),
+(20, &#x27;HR&#x27;),
+(30, &#x27;Finance&#x27;),
+(40, &#x27;Sales&#x27;);
+
+INSERT INTO dbo.Employees
+VALUES
+(1, &#x27;Asha&#x27;, 10, 90000, &#x27;Delhi&#x27;, &#x27;2022-01-15&#x27;),
+(2, &#x27;Ravi&#x27;, 10, 65000, &#x27;Noida&#x27;, &#x27;2023-03-10&#x27;),
+(3, &#x27;Neha&#x27;, 20, 70000, &#x27;Delhi&#x27;, &#x27;2021-07-20&#x27;),
+(4, &#x27;Imran&#x27;, NULL, 55000, &#x27;Gurgaon&#x27;, &#x27;2024-02-01&#x27;),
+(5, &#x27;John&#x27;, 30, 60000, &#x27;Noida&#x27;, &#x27;2022-11-05&#x27;),
+(6, &#x27;Priya&#x27;, 30, 85000, &#x27;Delhi&#x27;, &#x27;2020-05-18&#x27;),
+(7, &#x27;Karan&#x27;, 40, 50000, &#x27;Gurgaon&#x27;, &#x27;2023-08-12&#x27;);&lt;/pre&gt;
+&lt;h3&gt;Employees sample data&lt;/h3&gt;
+&lt;table&gt;&lt;tr&gt;&lt;th&gt;ID&lt;/th&gt;&lt;th&gt;Name&lt;/th&gt;&lt;th&gt;Dept ID&lt;/th&gt;&lt;th&gt;Salary&lt;/th&gt;&lt;th&gt;City&lt;/th&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;1&lt;/td&gt;&lt;td&gt;Asha&lt;/td&gt;&lt;td&gt;10&lt;/td&gt;&lt;td&gt;90000&lt;/td&gt;&lt;td&gt;Delhi&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;2&lt;/td&gt;&lt;td&gt;Ravi&lt;/td&gt;&lt;td&gt;10&lt;/td&gt;&lt;td&gt;65000&lt;/td&gt;&lt;td&gt;Noida&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;3&lt;/td&gt;&lt;td&gt;Neha&lt;/td&gt;&lt;td&gt;20&lt;/td&gt;&lt;td&gt;70000&lt;/td&gt;&lt;td&gt;Delhi&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;4&lt;/td&gt;&lt;td&gt;Imran&lt;/td&gt;&lt;td&gt;NULL&lt;/td&gt;&lt;td&gt;55000&lt;/td&gt;&lt;td&gt;Gurgaon&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;5&lt;/td&gt;&lt;td&gt;John&lt;/td&gt;&lt;td&gt;30&lt;/td&gt;&lt;td&gt;60000&lt;/td&gt;&lt;td&gt;Noida&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;6&lt;/td&gt;&lt;td&gt;Priya&lt;/td&gt;&lt;td&gt;30&lt;/td&gt;&lt;td&gt;85000&lt;/td&gt;&lt;td&gt;Delhi&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;7&lt;/td&gt;&lt;td&gt;Karan&lt;/td&gt;&lt;td&gt;40&lt;/td&gt;&lt;td&gt;50000&lt;/td&gt;&lt;td&gt;Gurgaon&lt;/td&gt;&lt;/tr&gt;
+&lt;/table&gt;
+&lt;/section&gt;
+
+&lt;section id=&quot;select&quot;&gt;
+&lt;h2&gt;3. Start with SELECT and FROM&lt;/h2&gt;
+&lt;p&gt;&lt;span class=&quot;step&quot;&gt;Requirement&lt;/span&gt; Display employee ID, employee name, and salary.&lt;/p&gt;
+&lt;pre&gt;SELECT
+    EmployeeID,
+    EmployeeName,
+    Salary
+FROM dbo.Employees;&lt;/pre&gt;
+&lt;p&gt;&lt;strong&gt;Plan:&lt;/strong&gt; All requested columns are in Employees, so one table is enough. No JOIN or filter is required.&lt;/p&gt;
+&lt;/section&gt;
+
+&lt;section id=&quot;filter&quot;&gt;
+&lt;h2&gt;4. Add WHERE to filter rows&lt;/h2&gt;
+&lt;p&gt;&lt;span class=&quot;step&quot;&gt;Requirement&lt;/span&gt; Find employees whose salary is greater than 65,000.&lt;/p&gt;
+&lt;pre&gt;SELECT
+    EmployeeName,
+    Salary
+FROM dbo.Employees
+WHERE Salary &amp;gt; 65000;&lt;/pre&gt;
+&lt;h3&gt;Multiple conditions&lt;/h3&gt;
+&lt;p&gt;Find employees in Delhi earning at least 70,000.&lt;/p&gt;
+&lt;pre&gt;SELECT EmployeeName, City, Salary
+FROM dbo.Employees
+WHERE City = &#x27;Delhi&#x27;
+  AND Salary &amp;gt;= 70000;&lt;/pre&gt;
+&lt;h3&gt;Useful WHERE operators&lt;/h3&gt;
+&lt;pre&gt;-- A list of values
+WHERE City IN (&#x27;Delhi&#x27;, &#x27;Noida&#x27;)
+
+-- A range (inclusive)
+WHERE Salary BETWEEN 60000 AND 85000
+
+-- Pattern matching
+WHERE EmployeeName LIKE &#x27;A%&#x27;
+
+-- NULL check
+WHERE DepartmentID IS NULL&lt;/pre&gt;
+&lt;div class=&quot;note&quot;&gt;Do not write &lt;code&gt;DepartmentID = NULL&lt;/code&gt;. Use &lt;code&gt;IS NULL&lt;/code&gt; or &lt;code&gt;IS NOT NULL&lt;/code&gt;.&lt;/div&gt;
+&lt;/section&gt;
+
+&lt;section id=&quot;join&quot;&gt;
+&lt;h2&gt;5. Add JOIN when data comes from multiple tables&lt;/h2&gt;
+&lt;p&gt;&lt;span class=&quot;step&quot;&gt;Requirement&lt;/span&gt; Display each employee with their department name.&lt;/p&gt;
+&lt;pre&gt;SELECT
+    e.EmployeeName,
+    d.DepartmentName
+FROM dbo.Employees AS e
+INNER JOIN dbo.Departments AS d
+    ON e.DepartmentID = d.DepartmentID;&lt;/pre&gt;
+&lt;p&gt;&lt;strong&gt;Plan:&lt;/strong&gt; Employee details come from Employees; department name comes from Departments; DepartmentID connects the two tables.&lt;/p&gt;
+&lt;h3&gt;Keep all employees, even without a department&lt;/h3&gt;
+&lt;pre&gt;SELECT
+    e.EmployeeName,
+    d.DepartmentName
+FROM dbo.Employees AS e
+LEFT JOIN dbo.Departments AS d
+    ON e.DepartmentID = d.DepartmentID;&lt;/pre&gt;
+&lt;/section&gt;
+
+&lt;section id=&quot;aggregate&quot;&gt;
+&lt;h2&gt;6. Use GROUP BY for aggregate calculations&lt;/h2&gt;
+&lt;p&gt;&lt;span class=&quot;step&quot;&gt;Requirement&lt;/span&gt; Calculate the number of employees and average salary in each department.&lt;/p&gt;
+&lt;pre&gt;SELECT
+    DepartmentID,
+    COUNT(*) AS EmployeeCount,
+    AVG(Salary) AS AverageSalary,
+    SUM(Salary) AS TotalSalary
+FROM dbo.Employees
+GROUP BY DepartmentID;&lt;/pre&gt;
+&lt;p&gt;Every selected column that is not inside an aggregate function must normally be included in GROUP BY.&lt;/p&gt;
+&lt;h3&gt;Count employees by city&lt;/h3&gt;
+&lt;pre&gt;SELECT
+    City,
+    COUNT(*) AS EmployeeCount
+FROM dbo.Employees
+GROUP BY City;&lt;/pre&gt;
+&lt;/section&gt;
+
+&lt;section id=&quot;having&quot;&gt;
+&lt;h2&gt;7. Use HAVING to filter grouped results&lt;/h2&gt;
+&lt;p&gt;&lt;span class=&quot;step&quot;&gt;Requirement&lt;/span&gt; Show departments having at least two employees.&lt;/p&gt;
+&lt;pre&gt;SELECT
+    DepartmentID,
+    COUNT(*) AS EmployeeCount
+FROM dbo.Employees
+GROUP BY DepartmentID
+HAVING COUNT(*) &amp;gt;= 2;&lt;/pre&gt;
+&lt;div class=&quot;good&quot;&gt;&lt;strong&gt;Remember:&lt;/strong&gt; WHERE filters individual rows before grouping. HAVING filters groups after GROUP BY.&lt;/div&gt;
+&lt;h3&gt;WHERE and HAVING together&lt;/h3&gt;
+&lt;p&gt;Count employees earning at least 60,000 in each department, and show only departments with two or more qualifying employees.&lt;/p&gt;
+&lt;pre&gt;SELECT
+    DepartmentID,
+    COUNT(*) AS EmployeeCount
+FROM dbo.Employees
+WHERE Salary &amp;gt;= 60000
+GROUP BY DepartmentID
+HAVING COUNT(*) &amp;gt;= 2;&lt;/pre&gt;
+&lt;/section&gt;
+
+&lt;section id=&quot;order&quot;&gt;
+&lt;h2&gt;8. Use ORDER BY to sort results&lt;/h2&gt;
+&lt;p&gt;&lt;span class=&quot;step&quot;&gt;Requirement&lt;/span&gt; Display employees from highest salary to lowest salary.&lt;/p&gt;
+&lt;pre&gt;SELECT EmployeeName, Salary
+FROM dbo.Employees
+ORDER BY Salary DESC;&lt;/pre&gt;
+&lt;h3&gt;Sort by multiple columns&lt;/h3&gt;
+&lt;pre&gt;SELECT EmployeeName, City, Salary
+FROM dbo.Employees
+ORDER BY City ASC, Salary DESC;&lt;/pre&gt;
+&lt;h3&gt;Top records in SQL Server&lt;/h3&gt;
+&lt;p&gt;Find the three highest-paid employees.&lt;/p&gt;
+&lt;pre&gt;SELECT TOP (3)
+    EmployeeName,
+    Salary
+FROM dbo.Employees
+ORDER BY Salary DESC;&lt;/pre&gt;
+&lt;div class=&quot;note&quot;&gt;Use ORDER BY with TOP when you need a predictable definition of which rows are returned.&lt;/div&gt;
+&lt;/section&gt;
+
+&lt;section id=&quot;advanced&quot;&gt;
+&lt;h2&gt;9. Subqueries and CTEs&lt;/h2&gt;
+&lt;h3&gt;Subquery: salary greater than the overall average&lt;/h3&gt;
+&lt;pre&gt;SELECT EmployeeName, Salary
+FROM dbo.Employees
+WHERE Salary &amp;gt;
+(
+    SELECT AVG(Salary)
+    FROM dbo.Employees
+);&lt;/pre&gt;
+&lt;h3&gt;CTE: make a query easier to read&lt;/h3&gt;
+&lt;p&gt;Find employees earning more than 70,000 using a common table expression.&lt;/p&gt;
+&lt;pre&gt;WITH HighSalaryEmployees AS
+(
+    SELECT EmployeeID, EmployeeName, Salary
+    FROM dbo.Employees
+    WHERE Salary &amp;gt; 70000
+)
+SELECT *
+FROM HighSalaryEmployees
+ORDER BY Salary DESC;&lt;/pre&gt;
+&lt;h3&gt;CASE: create a calculated category&lt;/h3&gt;
+&lt;pre&gt;SELECT
+    EmployeeName,
+    Salary,
+    CASE
+        WHEN Salary &amp;gt;= 80000 THEN &#x27;High&#x27;
+        WHEN Salary &amp;gt;= 60000 THEN &#x27;Medium&#x27;
+        ELSE &#x27;Low&#x27;
+    END AS SalaryCategory
+FROM dbo.Employees;&lt;/pre&gt;
+&lt;/section&gt;
+
+&lt;section id=&quot;debug&quot;&gt;
+&lt;h2&gt;10. Debugging and validating a query&lt;/h2&gt;
+&lt;p&gt;When a query returns an unexpected result, check it in small steps rather than rewriting everything at once.&lt;/p&gt;
+&lt;ol&gt;
+&lt;li&gt;Run the FROM table by itself and confirm the source rows.&lt;/li&gt;
+&lt;li&gt;Add one JOIN at a time and verify the join key.&lt;/li&gt;
+&lt;li&gt;Add WHERE conditions one at a time.&lt;/li&gt;
+&lt;li&gt;Check whether NULL values are expected.&lt;/li&gt;
+&lt;li&gt;Check whether one-to-many relationships are multiplying rows.&lt;/li&gt;
+&lt;li&gt;Add GROUP BY and validate totals against the underlying rows.&lt;/li&gt;
+&lt;li&gt;Add ORDER BY only after the result logic is correct.&lt;/li&gt;
+&lt;/ol&gt;
+&lt;h3&gt;Check for duplicate join keys&lt;/h3&gt;
+&lt;pre&gt;SELECT
+    DepartmentID,
+    COUNT(*) AS RowCount
+FROM dbo.Employees
+GROUP BY DepartmentID
+HAVING COUNT(*) &amp;gt; 1;&lt;/pre&gt;
+&lt;h3&gt;Check total rows&lt;/h3&gt;
+&lt;pre&gt;SELECT COUNT(*) AS TotalEmployees
+FROM dbo.Employees;&lt;/pre&gt;
+&lt;div class=&quot;note&quot;&gt;A duplicate in a query result is not automatically an error. First determine whether the data relationship is one-to-one, one-to-many, or many-to-many.&lt;/div&gt;
+&lt;/section&gt;
+
+&lt;section id=&quot;performance&quot;&gt;
+&lt;h2&gt;11. Basic query performance plan&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;Select only the columns you need instead of using &lt;code&gt;SELECT *&lt;/code&gt; in production queries.&lt;/li&gt;
+&lt;li&gt;Use appropriate data types and compare like with like.&lt;/li&gt;
+&lt;li&gt;Use indexed join and filter columns where supported by the workload.&lt;/li&gt;
+&lt;li&gt;Avoid applying functions to filtered columns when it prevents efficient index use; consider date range predicates.&lt;/li&gt;
+&lt;li&gt;Review the actual execution plan and logical reads with &lt;code&gt;SET STATISTICS IO, TIME ON&lt;/code&gt;.&lt;/li&gt;
+&lt;li&gt;Do not add indexes blindly; indexes improve some reads but add storage and write overhead.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;Example: use a date range&lt;/h3&gt;
+&lt;pre&gt;-- Often more index-friendly than converting HireDate in the predicate
+SELECT EmployeeName, HireDate
+FROM dbo.Employees
+WHERE HireDate &amp;gt;= &#x27;2022-01-01&#x27;
+  AND HireDate &amp;lt;  &#x27;2023-01-01&#x27;;&lt;/pre&gt;
+&lt;h3&gt;Measure a query&lt;/h3&gt;
+&lt;pre&gt;SET STATISTICS IO ON;
+SET STATISTICS TIME ON;
+
+SELECT EmployeeName, Salary
+FROM dbo.Employees
+WHERE Salary &amp;gt; 70000;
+
+SET STATISTICS IO OFF;
+SET STATISTICS TIME OFF;&lt;/pre&gt;
+&lt;/section&gt;
+
+&lt;section id=&quot;practice&quot;&gt;
+&lt;h2&gt;12. Practice questions&lt;/h2&gt;
+&lt;p&gt;Try writing each query yourself before opening the answer.&lt;/p&gt;
+&lt;h3&gt;Question 1&lt;/h3&gt;
+&lt;p&gt;Display all employees who work in Delhi.&lt;/p&gt;
+&lt;details&gt;&lt;summary&gt;Show answer&lt;/summary&gt;&lt;pre&gt;SELECT EmployeeID, EmployeeName, City
+FROM dbo.Employees
+WHERE City = &#x27;Delhi&#x27;;&lt;/pre&gt;&lt;/details&gt;
+&lt;h3&gt;Question 2&lt;/h3&gt;
+&lt;p&gt;Find the highest salary in the Employees table.&lt;/p&gt;
+&lt;details&gt;&lt;summary&gt;Show answer&lt;/summary&gt;&lt;pre&gt;SELECT MAX(Salary) AS HighestSalary
+FROM dbo.Employees;&lt;/pre&gt;&lt;/details&gt;
+&lt;h3&gt;Question 3&lt;/h3&gt;
+&lt;p&gt;Find the number of employees in each city.&lt;/p&gt;
+&lt;details&gt;&lt;summary&gt;Show answer&lt;/summary&gt;&lt;pre&gt;SELECT City, COUNT(*) AS EmployeeCount
+FROM dbo.Employees
+GROUP BY City;&lt;/pre&gt;&lt;/details&gt;
+&lt;h3&gt;Question 4&lt;/h3&gt;
+&lt;p&gt;Display employee names and department names, including employees without a department.&lt;/p&gt;
+&lt;details&gt;&lt;summary&gt;Show answer&lt;/summary&gt;&lt;pre&gt;SELECT e.EmployeeName, d.DepartmentName
+FROM dbo.Employees AS e
+LEFT JOIN dbo.Departments AS d
+    ON e.DepartmentID = d.DepartmentID;&lt;/pre&gt;&lt;/details&gt;
+&lt;h3&gt;Question 5&lt;/h3&gt;
+&lt;p&gt;Find employees earning more than the average salary.&lt;/p&gt;
+&lt;details&gt;&lt;summary&gt;Show answer&lt;/summary&gt;&lt;pre&gt;SELECT EmployeeName, Salary
+FROM dbo.Employees
+WHERE Salary &amp;gt; (SELECT AVG(Salary) FROM dbo.Employees);&lt;/pre&gt;&lt;/details&gt;
+&lt;/section&gt;
+
+&lt;section&gt;
+&lt;h2&gt;13. Final query-writing checklist&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;☐ I understand exactly what the question asks.&lt;/li&gt;
+&lt;li&gt;☐ I identified the correct source table or tables.&lt;/li&gt;
+&lt;li&gt;☐ I know how the tables are related.&lt;/li&gt;
+&lt;li&gt;☐ I selected only the required output columns.&lt;/li&gt;
+&lt;li&gt;☐ I used WHERE for row-level filters.&lt;/li&gt;
+&lt;li&gt;☐ I used GROUP BY and HAVING only when needed.&lt;/li&gt;
+&lt;li&gt;☐ I checked NULLs, duplicates, and row counts.&lt;/li&gt;
+&lt;li&gt;☐ I sorted the output if required.&lt;/li&gt;
+&lt;li&gt;☐ I reviewed the execution plan for important or slow queries.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;div class=&quot;good&quot;&gt;&lt;strong&gt;Best approach:&lt;/strong&gt; Start with a simple SELECT and FROM, confirm the rows, then add JOIN, WHERE, GROUP BY, HAVING, and ORDER BY one step at a time.&lt;/div&gt;
+&lt;/section&gt;
+&lt;footer&gt;SQL Query Writing Plan — Microsoft SQL Server learning guide.&lt;/footer&gt;
+&lt;/main&gt;
+&lt;/body&gt;
+&lt;/html&gt;"></iframe></section>
+<section class="panel" hidden><iframe title="Window Functions" srcdoc="&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;en&quot;&gt;
+&lt;head&gt;
+&lt;meta charset=&quot;UTF-8&quot;&gt;
+&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;&gt;
+&lt;title&gt;SQL Server Window Functions – Complete Guide with Examples&lt;/title&gt;
+&lt;style&gt;
+*{box-sizing:border-box}body{margin:0;background:#f4f6fa;color:#182235;font:16px/1.65 &quot;Segoe UI&quot;,Arial,sans-serif}
+header{background:linear-gradient(120deg,#17345f,#285db4);color:#fff;padding:42px max(22px,7vw)}header h1{margin:0;font-size:clamp(2rem,4vw,3rem)}header p{max-width:900px;color:#e5edff;margin:8px 0 0}
+main{max-width:1080px;margin:28px auto;padding:0 20px 55px}nav,section{background:#fff;border:1px solid #dce3ed;border-radius:12px;padding:22px;margin:18px 0}
+nav a{display:inline-block;color:#2457b8;text-decoration:none;font-weight:600;margin:4px 13px 4px 0}
+h2{color:#183b72;margin:0 0 12px;border-bottom:2px solid #edf3ff;padding-bottom:8px}h3{color:#23477f;margin:18px 0 6px}
+pre{background:#101827;color:#e8eef8;padding:16px;border-radius:8px;overflow:auto;font:14px/1.55 Consolas,monospace}
+table{border-collapse:collapse;width:100%;margin:12px 0}th,td{border:1px solid #dce3ed;padding:9px;text-align:left}th{background:#edf3ff}
+.note{background:#fff6df;border-left:4px solid #d39a18;padding:12px 15px;border-radius:5px;margin:12px 0}
+.good{background:#edf8f0;border-left:4px solid #29965a;padding:12px 15px;border-radius:5px;margin:12px 0}
+.tag{display:inline-block;background:#e8efff;color:#214b9b;padding:2px 9px;border-radius:20px;font-size:12px;font-weight:700}
+footer{text-align:center;color:#687386;padding:20px}
+@media print{body{background:#fff}header{padding:25px}section{break-inside:avoid}pre{white-space:pre-wrap}}
+&lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;header&gt;
+&lt;h1&gt;SQL Server Window Functions&lt;/h1&gt;
+&lt;p&gt;A practical guide to SQL Server window (analytic) functions, including OVER, PARTITION BY, ORDER BY, ranking, aggregate, offset, and value functions with runnable examples and expected results.&lt;/p&gt;
+&lt;/header&gt;
+&lt;main&gt;
+&lt;nav&gt;&lt;strong&gt;Contents:&lt;/strong&gt;&lt;br&gt;
+&lt;a href=&quot;#intro&quot;&gt;Introduction&lt;/a&gt;&lt;a href=&quot;#data&quot;&gt;Sample data&lt;/a&gt;&lt;a href=&quot;#over&quot;&gt;OVER clause&lt;/a&gt;&lt;a href=&quot;#ranking&quot;&gt;Ranking&lt;/a&gt;&lt;a href=&quot;#aggregate&quot;&gt;Aggregate&lt;/a&gt;&lt;a href=&quot;#offset&quot;&gt;Offset&lt;/a&gt;&lt;a href=&quot;#value&quot;&gt;Value functions&lt;/a&gt;&lt;a href=&quot;#frames&quot;&gt;Window frames&lt;/a&gt;&lt;a href=&quot;#examples&quot;&gt;Practical examples&lt;/a&gt;&lt;a href=&quot;#tips&quot;&gt;Tips&lt;/a&gt;&lt;a href=&quot;#practice&quot;&gt;Practice&lt;/a&gt;
+&lt;/nav&gt;
+
+&lt;section id=&quot;intro&quot;&gt;
+&lt;h2&gt;1. What are window functions?&lt;/h2&gt;
+&lt;p&gt;A window function performs a calculation across a set of rows related to the current row. It returns a value for each row and, unlike GROUP BY, normally does not collapse the rows into one result per group.&lt;/p&gt;
+&lt;p&gt;Window functions use the &lt;code&gt;OVER()&lt;/code&gt; clause to define the window of rows used for the calculation.&lt;/p&gt;
+&lt;div class=&quot;good&quot;&gt;&lt;strong&gt;Key difference:&lt;/strong&gt; GROUP BY returns one row per group. A window function can calculate a group-level value while keeping the individual detail rows.&lt;/div&gt;
+&lt;h3&gt;General syntax&lt;/h3&gt;
+&lt;pre&gt;function_name(expression)
+OVER
+(
+    [PARTITION BY column1, column2, ...]
+    [ORDER BY column1 [ASC | DESC], ...]
+    [ROWS | RANGE window_frame]
+);&lt;/pre&gt;
+&lt;table&gt;&lt;tr&gt;&lt;th&gt;Clause&lt;/th&gt;&lt;th&gt;Purpose&lt;/th&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;OVER()&lt;/td&gt;&lt;td&gt;Defines the window used by the function.&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;PARTITION BY&lt;/td&gt;&lt;td&gt;Divides rows into groups; calculation restarts in each group.&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;ORDER BY&lt;/td&gt;&lt;td&gt;Defines row order within each window; important for ranking and running calculations.&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;ROWS / RANGE&lt;/td&gt;&lt;td&gt;Defines which rows around the current row are included in supported frame calculations.&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;
+&lt;/section&gt;
+
+&lt;section id=&quot;data&quot;&gt;
+&lt;h2&gt;2. Create sample table and data&lt;/h2&gt;
+&lt;p&gt;Run this script in a SQL Server test database. The examples in this document use the Employees table.&lt;/p&gt;
+&lt;pre&gt;DROP TABLE IF EXISTS dbo.Employees;
+
+CREATE TABLE dbo.Employees
+(
+    EmployeeID   INT PRIMARY KEY,
+    EmployeeName VARCHAR(50),
+    Department   VARCHAR(30),
+    Salary       DECIMAL(10,2),
+    HireDate     DATE
+);
+
+INSERT INTO dbo.Employees
+    (EmployeeID, EmployeeName, Department, Salary, HireDate)
+VALUES
+(1, &#x27;Asha&#x27;,  &#x27;IT&#x27;,      90000, &#x27;2022-01-15&#x27;),
+(2, &#x27;Ravi&#x27;,  &#x27;IT&#x27;,      65000, &#x27;2023-03-10&#x27;),
+(3, &#x27;Neha&#x27;,  &#x27;HR&#x27;,      70000, &#x27;2021-07-20&#x27;),
+(4, &#x27;Imran&#x27;, &#x27;HR&#x27;,      70000, &#x27;2022-09-01&#x27;),
+(5, &#x27;John&#x27;,  &#x27;Finance&#x27;, 60000, &#x27;2022-11-05&#x27;),
+(6, &#x27;Priya&#x27;, &#x27;Finance&#x27;, 85000, &#x27;2020-05-18&#x27;),
+(7, &#x27;Karan&#x27;, &#x27;IT&#x27;,      65000, &#x27;2023-08-12&#x27;),
+(8, &#x27;Meera&#x27;, &#x27;Finance&#x27;, 75000, &#x27;2024-01-08&#x27;);&lt;/pre&gt;
+&lt;table&gt;&lt;tr&gt;&lt;th&gt;ID&lt;/th&gt;&lt;th&gt;Name&lt;/th&gt;&lt;th&gt;Department&lt;/th&gt;&lt;th&gt;Salary&lt;/th&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;1&lt;/td&gt;&lt;td&gt;Asha&lt;/td&gt;&lt;td&gt;IT&lt;/td&gt;&lt;td&gt;90000&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;2&lt;/td&gt;&lt;td&gt;Ravi&lt;/td&gt;&lt;td&gt;IT&lt;/td&gt;&lt;td&gt;65000&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;3&lt;/td&gt;&lt;td&gt;Neha&lt;/td&gt;&lt;td&gt;HR&lt;/td&gt;&lt;td&gt;70000&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;4&lt;/td&gt;&lt;td&gt;Imran&lt;/td&gt;&lt;td&gt;HR&lt;/td&gt;&lt;td&gt;70000&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;5&lt;/td&gt;&lt;td&gt;John&lt;/td&gt;&lt;td&gt;Finance&lt;/td&gt;&lt;td&gt;60000&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;6&lt;/td&gt;&lt;td&gt;Priya&lt;/td&gt;&lt;td&gt;Finance&lt;/td&gt;&lt;td&gt;85000&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;7&lt;/td&gt;&lt;td&gt;Karan&lt;/td&gt;&lt;td&gt;IT&lt;/td&gt;&lt;td&gt;65000&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;8&lt;/td&gt;&lt;td&gt;Meera&lt;/td&gt;&lt;td&gt;Finance&lt;/td&gt;&lt;td&gt;75000&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;
+&lt;/section&gt;
+
+&lt;section id=&quot;over&quot;&gt;
+&lt;h2&gt;3. Understanding OVER(), PARTITION BY, and ORDER BY&lt;/h2&gt;
+&lt;h3&gt;OVER() — calculation across all rows&lt;/h3&gt;
+&lt;p&gt;Display every employee along with the average salary of the entire company.&lt;/p&gt;
+&lt;pre&gt;SELECT
+    EmployeeName,
+    Department,
+    Salary,
+    AVG(Salary) OVER () AS CompanyAverageSalary
+FROM dbo.Employees;&lt;/pre&gt;
+&lt;h3&gt;PARTITION BY — calculation per department&lt;/h3&gt;
+&lt;p&gt;Display every employee with their department&#x27;s average salary.&lt;/p&gt;
+&lt;pre&gt;SELECT
+    EmployeeName,
+    Department,
+    Salary,
+    AVG(Salary) OVER
+        (PARTITION BY Department) AS DepartmentAverage
+FROM dbo.Employees
+ORDER BY Department, EmployeeName;&lt;/pre&gt;
+&lt;h3&gt;ORDER BY — running total&lt;/h3&gt;
+&lt;pre&gt;SELECT
+    EmployeeName,
+    HireDate,
+    Salary,
+    SUM(Salary) OVER
+    (
+        ORDER BY HireDate, EmployeeID
+        ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW
+    ) AS RunningSalaryTotal
+FROM dbo.Employees
+ORDER BY HireDate, EmployeeID;&lt;/pre&gt;
+&lt;/section&gt;
+
+&lt;section id=&quot;ranking&quot;&gt;
+&lt;h2&gt;4. Ranking window functions&lt;/h2&gt;
+&lt;p&gt;Ranking functions assign a rank or row number to rows within a result set or partition.&lt;/p&gt;
+&lt;h3&gt;4.1 ROW_NUMBER()&lt;/h3&gt;
+&lt;p&gt;Assigns a unique sequential number to each row according to the specified order.&lt;/p&gt;
+&lt;pre&gt;SELECT
+    EmployeeName,
+    Department,
+    Salary,
+    ROW_NUMBER() OVER
+    (
+        PARTITION BY Department
+        ORDER BY Salary DESC, EmployeeID
+    ) AS RowNum
+FROM dbo.Employees
+ORDER BY Department, RowNum;&lt;/pre&gt;
+&lt;p&gt;Even when two employees have the same salary, ROW_NUMBER gives each a different number. Add a unique tie-breaker such as EmployeeID for predictable numbering.&lt;/p&gt;
+&lt;h3&gt;4.2 RANK()&lt;/h3&gt;
+&lt;p&gt;Rows with equal ordering values receive the same rank. The next rank is skipped.&lt;/p&gt;
+&lt;pre&gt;SELECT
+    EmployeeName,
+    Salary,
+    RANK() OVER (ORDER BY Salary DESC) AS SalaryRank
+FROM dbo.Employees
+ORDER BY SalaryRank, EmployeeName;&lt;/pre&gt;
+&lt;h3&gt;4.3 DENSE_RANK()&lt;/h3&gt;
+&lt;p&gt;Rows with equal ordering values receive the same rank, but the next rank is not skipped.&lt;/p&gt;
+&lt;pre&gt;SELECT
+    EmployeeName,
+    Salary,
+    DENSE_RANK() OVER (ORDER BY Salary DESC) AS DenseSalaryRank
+FROM dbo.Employees
+ORDER BY DenseSalaryRank, EmployeeName;&lt;/pre&gt;
+&lt;h3&gt;Ranking function comparison&lt;/h3&gt;
+&lt;table&gt;&lt;tr&gt;&lt;th&gt;Salary&lt;/th&gt;&lt;th&gt;ROW_NUMBER&lt;/th&gt;&lt;th&gt;RANK&lt;/th&gt;&lt;th&gt;DENSE_RANK&lt;/th&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;90000&lt;/td&gt;&lt;td&gt;1&lt;/td&gt;&lt;td&gt;1&lt;/td&gt;&lt;td&gt;1&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;85000&lt;/td&gt;&lt;td&gt;2&lt;/td&gt;&lt;td&gt;2&lt;/td&gt;&lt;td&gt;2&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;75000&lt;/td&gt;&lt;td&gt;3&lt;/td&gt;&lt;td&gt;3&lt;/td&gt;&lt;td&gt;3&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;70000&lt;/td&gt;&lt;td&gt;4 or 5&lt;/td&gt;&lt;td&gt;4&lt;/td&gt;&lt;td&gt;4&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;70000&lt;/td&gt;&lt;td&gt;5 or 4&lt;/td&gt;&lt;td&gt;4&lt;/td&gt;&lt;td&gt;4&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;65000&lt;/td&gt;&lt;td&gt;6 or 7&lt;/td&gt;&lt;td&gt;6&lt;/td&gt;&lt;td&gt;5&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;65000&lt;/td&gt;&lt;td&gt;7 or 6&lt;/td&gt;&lt;td&gt;6&lt;/td&gt;&lt;td&gt;5&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;60000&lt;/td&gt;&lt;td&gt;8&lt;/td&gt;&lt;td&gt;8&lt;/td&gt;&lt;td&gt;6&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;
+&lt;div class=&quot;note&quot;&gt;ROW_NUMBER order among tied salaries is not guaranteed unless the ORDER BY includes a unique tie-breaker. The table shows possible row numbers for ties.&lt;/div&gt;
+&lt;h3&gt;4.4 NTILE()&lt;/h3&gt;
+&lt;p&gt;Divides ordered rows into a requested number of approximately equal-sized groups (buckets).&lt;/p&gt;
+&lt;pre&gt;SELECT
+    EmployeeName,
+    Salary,
+    NTILE(4) OVER (ORDER BY Salary DESC, EmployeeID) AS SalaryQuartile
+FROM dbo.Employees
+ORDER BY Salary DESC, EmployeeID;&lt;/pre&gt;
+&lt;p&gt;NTILE(4) assigns rows to four buckets. If the rows cannot be divided evenly, earlier buckets receive one extra row.&lt;/p&gt;
+&lt;/section&gt;
+
+&lt;section id=&quot;aggregate&quot;&gt;
+&lt;h2&gt;5. Aggregate window functions&lt;/h2&gt;
+&lt;p&gt;Aggregate functions can be used with OVER() to calculate totals, averages, counts, minimums, and maximums while keeping detail rows.&lt;/p&gt;
+&lt;h3&gt;SUM() — department salary total&lt;/h3&gt;
+&lt;pre&gt;SELECT
+    EmployeeName,
+    Department,
+    Salary,
+    SUM(Salary) OVER
+        (PARTITION BY Department) AS DepartmentTotalSalary
+FROM dbo.Employees
+ORDER BY Department, EmployeeName;&lt;/pre&gt;
+&lt;h3&gt;AVG() — department average&lt;/h3&gt;
+&lt;pre&gt;SELECT
+    EmployeeName,
+    Department,
+    Salary,
+    AVG(Salary) OVER
+        (PARTITION BY Department) AS DepartmentAverageSalary
+FROM dbo.Employees;&lt;/pre&gt;
+&lt;h3&gt;COUNT() — number of employees per department&lt;/h3&gt;
+&lt;pre&gt;SELECT
+    EmployeeName,
+    Department,
+    COUNT(*) OVER
+        (PARTITION BY Department) AS DepartmentEmployeeCount
+FROM dbo.Employees;&lt;/pre&gt;
+&lt;h3&gt;MIN() and MAX() — salary range per department&lt;/h3&gt;
+&lt;pre&gt;SELECT
+    EmployeeName,
+    Department,
+    Salary,
+    MIN(Salary) OVER (PARTITION BY Department) AS MinDeptSalary,
+    MAX(Salary) OVER (PARTITION BY Department) AS MaxDeptSalary
+FROM dbo.Employees;&lt;/pre&gt;
+&lt;/section&gt;
+
+&lt;section id=&quot;offset&quot;&gt;
+&lt;h2&gt;6. Offset functions: LAG() and LEAD()&lt;/h2&gt;
+&lt;p&gt;These functions access a value from a previous or following row according to the ORDER BY inside OVER().&lt;/p&gt;
+&lt;h3&gt;6.1 LAG() — previous row value&lt;/h3&gt;
+&lt;pre&gt;SELECT
+    EmployeeName,
+    HireDate,
+    Salary,
+    LAG(Salary, 1, 0) OVER
+        (ORDER BY HireDate, EmployeeID) AS PreviousSalary
+FROM dbo.Employees
+ORDER BY HireDate, EmployeeID;&lt;/pre&gt;
+&lt;p&gt;Arguments: expression, offset (default 1), and optional default value when the requested prior row does not exist.&lt;/p&gt;
+&lt;h3&gt;6.2 LEAD() — next row value&lt;/h3&gt;
+&lt;pre&gt;SELECT
+    EmployeeName,
+    HireDate,
+    Salary,
+    LEAD(Salary, 1, 0) OVER
+        (ORDER BY HireDate, EmployeeID) AS NextSalary
+FROM dbo.Employees
+ORDER BY HireDate, EmployeeID;&lt;/pre&gt;
+&lt;h3&gt;Compare current salary with previous employee&#x27;s salary&lt;/h3&gt;
+&lt;pre&gt;SELECT
+    EmployeeName,
+    Salary,
+    LAG(Salary) OVER
+        (ORDER BY HireDate, EmployeeID) AS PreviousSalary,
+    Salary - LAG(Salary) OVER
+        (ORDER BY HireDate, EmployeeID) AS SalaryDifference
+FROM dbo.Employees
+ORDER BY HireDate, EmployeeID;&lt;/pre&gt;
+&lt;div class=&quot;note&quot;&gt;LAG and LEAD compare rows in the defined ordering; they do not automatically mean previous or next calendar month. For time-series analysis, order by the appropriate date or period key.&lt;/div&gt;
+&lt;/section&gt;
+
+&lt;section id=&quot;value&quot;&gt;
+&lt;h2&gt;7. Value functions: FIRST_VALUE() and LAST_VALUE()&lt;/h2&gt;
+&lt;h3&gt;7.1 FIRST_VALUE()&lt;/h3&gt;
+&lt;p&gt;Returns the expression value from the first row in the ordered window frame.&lt;/p&gt;
+&lt;pre&gt;SELECT
+    EmployeeName,
+    Department,
+    Salary,
+    FIRST_VALUE(EmployeeName) OVER
+    (
+        PARTITION BY Department
+        ORDER BY Salary DESC, EmployeeID
+        ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING
+    ) AS HighestPaidEmployee
+FROM dbo.Employees
+ORDER BY Department, EmployeeName;&lt;/pre&gt;
+&lt;h3&gt;7.2 LAST_VALUE()&lt;/h3&gt;
+&lt;p&gt;Returns the expression value from the last row in the ordered window frame. Specify the frame explicitly when you want the last row of the entire partition.&lt;/p&gt;
+&lt;pre&gt;SELECT
+    EmployeeName,
+    Department,
+    Salary,
+    LAST_VALUE(EmployeeName) OVER
+    (
+        PARTITION BY Department
+        ORDER BY Salary ASC, EmployeeID
+        ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING
+    ) AS HighestPaidEmployee
+FROM dbo.Employees
+ORDER BY Department, EmployeeName;&lt;/pre&gt;
+&lt;div class=&quot;note&quot;&gt;The default frame with ORDER BY often ends at the current row (including peers), so LAST_VALUE may not return the last row in the whole partition. Use UNBOUNDED FOLLOWING when that is what you need.&lt;/div&gt;
+&lt;/section&gt;
+
+&lt;section id=&quot;frames&quot;&gt;
+&lt;h2&gt;8. Window frames: ROWS and RANGE&lt;/h2&gt;
+&lt;p&gt;A frame controls which rows in the current partition are included in a window calculation. It is especially useful for running totals and moving averages.&lt;/p&gt;
+&lt;h3&gt;Common frame boundaries&lt;/h3&gt;
+&lt;table&gt;&lt;tr&gt;&lt;th&gt;Frame expression&lt;/th&gt;&lt;th&gt;Meaning&lt;/th&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;UNBOUNDED PRECEDING&lt;/td&gt;&lt;td&gt;Start at the first row in the partition.&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;CURRENT ROW&lt;/td&gt;&lt;td&gt;The current row (and peers for RANGE).&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;UNBOUNDED FOLLOWING&lt;/td&gt;&lt;td&gt;End at the last row in the partition.&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;1 PRECEDING&lt;/td&gt;&lt;td&gt;One row before the current row.&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;1 FOLLOWING&lt;/td&gt;&lt;td&gt;One row after the current row.&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;
+&lt;h3&gt;Running total using ROWS&lt;/h3&gt;
+&lt;pre&gt;SELECT
+    EmployeeName,
+    HireDate,
+    Salary,
+    SUM(Salary) OVER
+    (
+        ORDER BY HireDate, EmployeeID
+        ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW
+    ) AS RunningTotal
+FROM dbo.Employees
+ORDER BY HireDate, EmployeeID;&lt;/pre&gt;
+&lt;h3&gt;Moving average over current and previous two rows&lt;/h3&gt;
+&lt;pre&gt;SELECT
+    EmployeeName,
+    HireDate,
+    Salary,
+    AVG(Salary) OVER
+    (
+        ORDER BY HireDate, EmployeeID
+        ROWS BETWEEN 2 PRECEDING AND CURRENT ROW
+    ) AS MovingAverage3Rows
+FROM dbo.Employees
+ORDER BY HireDate, EmployeeID;&lt;/pre&gt;
+&lt;h3&gt;ROWS versus RANGE&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;code&gt;ROWS&lt;/code&gt; defines the frame by physical row positions in the ordered result.&lt;/li&gt;
+&lt;li&gt;&lt;code&gt;RANGE&lt;/code&gt; defines the frame based on ORDER BY values and includes peer rows with equal ordering values for applicable frame boundaries.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;div class=&quot;note&quot;&gt;Use a deterministic ORDER BY (often including a unique key) for row-by-row calculations. SQL Server&#x27;s supported RANGE frame syntax is more limited than ROWS; consult the SQL Server version documentation for advanced frame requirements.&lt;/div&gt;
+&lt;/section&gt;
+
+&lt;section id=&quot;examples&quot;&gt;
+&lt;h2&gt;9. Practical interview and project examples&lt;/h2&gt;
+&lt;h3&gt;Example 1: Find the highest-paid employee in each department&lt;/h3&gt;
+&lt;pre&gt;WITH EmployeeRanks AS
+(
+    SELECT
+        EmployeeID,
+        EmployeeName,
+        Department,
+        Salary,
+        ROW_NUMBER() OVER
+        (
+            PARTITION BY Department
+            ORDER BY Salary DESC, EmployeeID
+        ) AS rn
+    FROM dbo.Employees
+)
+SELECT EmployeeID, EmployeeName, Department, Salary
+FROM EmployeeRanks
+WHERE rn = 1;&lt;/pre&gt;
+&lt;p&gt;Use ROW_NUMBER when you need exactly one row per department. Use RANK or DENSE_RANK if you want to retain all employees tied for the top salary.&lt;/p&gt;
+&lt;h3&gt;Example 2: Find the second-highest distinct salary&lt;/h3&gt;
+&lt;pre&gt;WITH SalaryRanks AS
+(
+    SELECT
+        EmployeeName,
+        Salary,
+        DENSE_RANK() OVER (ORDER BY Salary DESC) AS SalaryRank
+    FROM dbo.Employees
+)
+SELECT EmployeeName, Salary
+FROM SalaryRanks
+WHERE SalaryRank = 2;&lt;/pre&gt;
+&lt;h3&gt;Example 3: Find employees earning more than their department average&lt;/h3&gt;
+&lt;pre&gt;WITH DepartmentSalary AS
+(
+    SELECT
+        EmployeeName,
+        Department,
+        Salary,
+        AVG(Salary * 1.0) OVER
+            (PARTITION BY Department) AS DepartmentAverage
+    FROM dbo.Employees
+)
+SELECT EmployeeName, Department, Salary, DepartmentAverage
+FROM DepartmentSalary
+WHERE Salary &amp;gt; DepartmentAverage;&lt;/pre&gt;
+&lt;h3&gt;Example 4: Compare each employee salary with the previous hire&lt;/h3&gt;
+&lt;pre&gt;SELECT
+    EmployeeName,
+    HireDate,
+    Salary,
+    LAG(Salary) OVER
+        (ORDER BY HireDate, EmployeeID) AS PreviousHireSalary
+FROM dbo.Employees;&lt;/pre&gt;
+&lt;h3&gt;Example 5: Top two employees by salary in each department&lt;/h3&gt;
+&lt;pre&gt;WITH RankedEmployees AS
+(
+    SELECT
+        EmployeeName,
+        Department,
+        Salary,
+        ROW_NUMBER() OVER
+        (
+            PARTITION BY Department
+            ORDER BY Salary DESC, EmployeeID
+        ) AS rn
+    FROM dbo.Employees
+)
+SELECT EmployeeName, Department, Salary
+FROM RankedEmployees
+WHERE rn &amp;lt;= 2
+ORDER BY Department, rn;&lt;/pre&gt;
+&lt;/section&gt;
+
+&lt;section id=&quot;tips&quot;&gt;
+&lt;h2&gt;10. Important rules and common mistakes&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;Window functions are generally written in the SELECT list or ORDER BY clause. To filter by a window result, put the calculation in a CTE or derived table, then filter outside it.&lt;/li&gt;
+&lt;li&gt;PARTITION BY is optional. Without it, the whole result set is one partition.&lt;/li&gt;
+&lt;li&gt;ORDER BY inside OVER controls the window calculation. It does not guarantee the final displayed order; use an outer ORDER BY for that.&lt;/li&gt;
+&lt;li&gt;Use a unique tie-breaker in ORDER BY when deterministic row numbering or row-by-row results are required.&lt;/li&gt;
+&lt;li&gt;Most aggregate window functions ignore NULL values in the expression, like their regular aggregate counterparts; COUNT(*) counts rows.&lt;/li&gt;
+&lt;li&gt;ROWS and RANGE are frame clauses, not standalone functions.&lt;/li&gt;
+&lt;li&gt;Window functions do not automatically remove duplicate rows.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;Incorrect: filtering a window function directly in WHERE&lt;/h3&gt;
+&lt;pre&gt;-- This is invalid in SQL Server:
+SELECT EmployeeName, Salary,
+       ROW_NUMBER() OVER (ORDER BY Salary DESC) AS rn
+FROM dbo.Employees
+WHERE rn = 1;&lt;/pre&gt;
+&lt;h3&gt;Correct: use a CTE&lt;/h3&gt;
+&lt;pre&gt;WITH Ranked AS
+(
+    SELECT
+        EmployeeName,
+        Salary,
+        ROW_NUMBER() OVER (ORDER BY Salary DESC, EmployeeID) AS rn
+    FROM dbo.Employees
+)
+SELECT EmployeeName, Salary
+FROM Ranked
+WHERE rn = 1;&lt;/pre&gt;
+&lt;/section&gt;
+
+&lt;section id=&quot;practice&quot;&gt;
+&lt;h2&gt;11. Practice questions&lt;/h2&gt;
+&lt;ol&gt;
+&lt;li&gt;Assign a unique row number to every employee ordered by salary descending.&lt;/li&gt;
+&lt;li&gt;Rank employees by salary within each department.&lt;/li&gt;
+&lt;li&gt;Show the average salary for each department beside every employee.&lt;/li&gt;
+&lt;li&gt;Calculate a running total of salary ordered by hire date.&lt;/li&gt;
+&lt;li&gt;Find the top two highest-paid employees in each department.&lt;/li&gt;
+&lt;li&gt;Find the second-highest distinct salary in the company.&lt;/li&gt;
+&lt;li&gt;Show each employee&#x27;s previous and next salary based on hire date.&lt;/li&gt;
+&lt;li&gt;Divide employees into four salary groups using NTILE(4).&lt;/li&gt;
+&lt;li&gt;Show the highest-paid employee&#x27;s name beside every employee in the same department.&lt;/li&gt;
+&lt;li&gt;Find employees whose salary is above their department average.&lt;/li&gt;
+&lt;/ol&gt;
+&lt;div class=&quot;good&quot;&gt;&lt;strong&gt;Recommended practice order:&lt;/strong&gt; OVER() → PARTITION BY → ROW_NUMBER() → RANK() → DENSE_RANK() → SUM()/AVG() → LAG()/LEAD() → FIRST_VALUE()/LAST_VALUE() → window frames → CTE-based business questions.&lt;/div&gt;
+&lt;/section&gt;
+
+&lt;section&gt;
+&lt;h2&gt;12. Quick revision table&lt;/h2&gt;
+&lt;table&gt;&lt;tr&gt;&lt;th&gt;Function&lt;/th&gt;&lt;th&gt;Purpose&lt;/th&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;ROW_NUMBER()&lt;/td&gt;&lt;td&gt;Unique sequential row number&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;RANK()&lt;/td&gt;&lt;td&gt;Ranking with gaps after ties&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;DENSE_RANK()&lt;/td&gt;&lt;td&gt;Ranking without gaps after ties&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;NTILE(n)&lt;/td&gt;&lt;td&gt;Divide rows into n buckets&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;SUM() OVER()&lt;/td&gt;&lt;td&gt;Window total or running total&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;AVG() OVER()&lt;/td&gt;&lt;td&gt;Window average&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;COUNT() OVER()&lt;/td&gt;&lt;td&gt;Window row/value count&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;MIN() / MAX() OVER()&lt;/td&gt;&lt;td&gt;Window minimum / maximum&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;LAG()&lt;/td&gt;&lt;td&gt;Read a previous row&#x27;s value&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;LEAD()&lt;/td&gt;&lt;td&gt;Read a following row&#x27;s value&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;FIRST_VALUE()&lt;/td&gt;&lt;td&gt;Value from first row in the frame&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;LAST_VALUE()&lt;/td&gt;&lt;td&gt;Value from last row in the frame&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;
+&lt;p class=&quot;note&quot;&gt;This guide focuses on commonly used SQL Server window functions. Exact function availability and syntax can depend on the SQL Server version.&lt;/p&gt;
+&lt;/section&gt;
+&lt;footer&gt;SQL Server Window Functions — learning and interview reference.&lt;/footer&gt;
+&lt;/main&gt;
+&lt;/body&gt;
+&lt;/html&gt;"></iframe></section>
+<section class="panel" hidden><iframe title="Functions, Procedures &amp; Triggers" srcdoc="&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;en&quot;&gt;
+&lt;head&gt;
+&lt;meta charset=&quot;UTF-8&quot;&gt;
+&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1.0&quot;&gt;
+&lt;title&gt;SQL Server Functions, Stored Procedures &amp; Triggers Guide&lt;/title&gt;
+&lt;style&gt;
+:root{--ink:#172033;--muted:#596579;--line:#dce3ed;--blue:#155eef;--pale:#eef4ff;--code:#101828;--green:#067647}
+*{box-sizing:border-box}body{margin:0;font:16px/1.65 &quot;Segoe UI&quot;,Arial,sans-serif;color:var(--ink);background:#f5f7fb}
+header{background:linear-gradient(120deg,#102a56,#175cd3);color:white;padding:42px 7vw}
+header h1{font-size:2.15rem;margin:0 0 8px}header p{margin:0;color:#e5edff}
+nav{background:white;border-bottom:1px solid var(--line);padding:12px 7vw;position:sticky;top:0;z-index:2}
+nav a{color:#1849a9;text-decoration:none;margin:0 14px 0 0;font-size:.92rem;white-space:nowrap}
+main{max-width:1050px;margin:28px auto;padding:0 22px}
+section{background:white;border:1px solid var(--line);border-radius:12px;padding:25px;margin:0 0 22px;box-shadow:0 2px 8px #1018280a}
+h2{font-size:1.55rem;margin:0 0 12px;color:#123b79;border-bottom:1px solid var(--line);padding-bottom:9px}
+h3{font-size:1.13rem;margin:22px 0 8px;color:#243b63}p{margin:8px 0}ul,ol{padding-left:24px}
+.note{background:var(--pale);border-left:4px solid var(--blue);padding:12px 15px;border-radius:5px;margin:14px 0}
+.warn{background:#fff7ed;border-left:4px solid #ea580c;padding:12px 15px;border-radius:5px;margin:14px 0}
+.good{color:var(--green);font-weight:600}
+pre{background:var(--code);color:#e6edf7;padding:16px;border-radius:8px;overflow-x:auto;font:13.5px/1.55 Consolas,monospace;white-space:pre}
+code{font-family:Consolas,monospace}table{width:100%;border-collapse:collapse;margin:12px 0;font-size:.94rem}th,td{border:1px solid var(--line);padding:9px;text-align:left;vertical-align:top}th{background:#f0f4fa}
+.tag{display:inline-block;background:#eaf1ff;color:#1746a2;padding:2px 8px;border-radius:20px;font-size:.8rem}
+footer{text-align:center;color:var(--muted);padding:20px}
+
+.tabs{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.tab-button{appearance:none;border:1px solid #cbd5e1;background:#f8fafc;color:#243b63;
+padding:10px 18px;border-radius:8px;font:600 15px &quot;Segoe UI&quot;,Arial,sans-serif;cursor:pointer}
+.tab-button:hover{background:#eaf1ff;border-color:#7aa2f7}
+.tab-button.active{background:#155eef;border-color:#155eef;color:#fff}
+.topic-panel[hidden]{display:none}
+.topic-panel{scroll-margin-top:20px}
+@media(max-width:650px){header{padding:30px 20px}header h1{font-size:1.65rem}nav{position:static}nav a{display:inline-block;margin:4px 10px 4px 0}section{padding:18px}}
+&lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;header&gt;
+&lt;h1&gt;SQL Server: Functions, Stored Procedures &amp;amp; Triggers&lt;/h1&gt;
+&lt;p&gt;A practical T-SQL learning guide with syntax, runnable examples, use cases, and common mistakes.&lt;/p&gt;
+&lt;/header&gt;
+&lt;nav class=&quot;tabs&quot; aria-label=&quot;SQL Server topics&quot;&gt;
+&lt;button class=&quot;tab-button active&quot; type=&quot;button&quot; data-panel=&quot;functions&quot; aria-selected=&quot;true&quot;&gt;Functions&lt;/button&gt;
+&lt;button class=&quot;tab-button&quot; type=&quot;button&quot; data-panel=&quot;procedures&quot; aria-selected=&quot;false&quot;&gt;Stored Procedures&lt;/button&gt;
+&lt;button class=&quot;tab-button&quot; type=&quot;button&quot; data-panel=&quot;triggers&quot; aria-selected=&quot;false&quot;&gt;Triggers&lt;/button&gt;
+&lt;/nav&gt;
+&lt;main&gt;
+&lt;section id=&quot;setup&quot;&gt;
+&lt;h2&gt;1. Sample database and tables&lt;/h2&gt;
+&lt;p&gt;Run this setup in a test database. The later examples use these tables.&lt;/p&gt;
+&lt;pre&gt;CREATE DATABASE SqlObjectsLab;
+GO
+USE SqlObjectsLab;
+GO
+
+CREATE TABLE dbo.Departments
+(
+    DepartmentID INT PRIMARY KEY,
+    DepartmentName VARCHAR(50) NOT NULL
+);
+
+CREATE TABLE dbo.Employees
+(
+    EmployeeID INT IDENTITY(1,1) PRIMARY KEY,
+    EmployeeName VARCHAR(100) NOT NULL,
+    DepartmentID INT NULL,
+    Salary DECIMAL(10,2) NOT NULL,
+    HireDate DATE NOT NULL DEFAULT GETDATE(),
+    IsActive BIT NOT NULL DEFAULT 1,
+    CONSTRAINT FK_Employees_Departments
+        FOREIGN KEY (DepartmentID) REFERENCES dbo.Departments(DepartmentID),
+    CONSTRAINT CK_Employees_Salary CHECK (Salary &gt;= 0)
+);
+
+INSERT INTO dbo.Departments (DepartmentID, DepartmentName)
+VALUES (10,&#x27;IT&#x27;),(20,&#x27;HR&#x27;),(30,&#x27;Finance&#x27;);
+
+INSERT INTO dbo.Employees (EmployeeName, DepartmentID, Salary, HireDate)
+VALUES (&#x27;Asha&#x27;,10,65000,&#x27;2023-01-10&#x27;),
+       (&#x27;Rahul&#x27;,10,72000,&#x27;2022-06-15&#x27;),
+       (&#x27;Meera&#x27;,20,55000,&#x27;2024-03-01&#x27;),
+       (&#x27;Kabir&#x27;,30,60000,&#x27;2021-11-20&#x27;);&lt;/pre&gt;
+&lt;/section&gt;
+
+&lt;section id=&quot;functions&quot; class=&quot;topic-panel active-panel&quot;&gt;
+&lt;h2&gt;Functions in SQL Server&lt;/h2&gt;
+&lt;p&gt;A function is a database object that accepts input parameters, performs an operation, and returns a value or a table. Functions are commonly used in queries and expressions.&lt;/p&gt;
+&lt;h3&gt;2.1 Scalar-valued function&lt;/h3&gt;
+&lt;p&gt;Returns one scalar value, such as a number, date, or string.&lt;/p&gt;
+&lt;pre&gt;CREATE OR ALTER FUNCTION dbo.fn_AnnualSalary
+(
+    @MonthlySalary DECIMAL(10,2)
+)
+RETURNS DECIMAL(12,2)
+AS
+BEGIN
+    RETURN @MonthlySalary * 12;
+END;
+GO
+
+-- Call the function
+SELECT EmployeeName, Salary,
+       dbo.fn_AnnualSalary(Salary) AS AnnualSalary
+FROM dbo.Employees;&lt;/pre&gt;
+&lt;p&gt;&lt;span class=&quot;tag&quot;&gt;Use case&lt;/span&gt; Reusable calculations such as annual salary, tax amount, or formatted business values.&lt;/p&gt;
+
+&lt;h3&gt;2.2 Inline table-valued function (iTVF)&lt;/h3&gt;
+&lt;p&gt;Returns a table from one SELECT statement. It can be used like a table in the FROM clause.&lt;/p&gt;
+&lt;pre&gt;CREATE OR ALTER FUNCTION dbo.fn_EmployeesByDepartment
+(
+    @DepartmentID INT
+)
+RETURNS TABLE
+AS
+RETURN
+(
+    SELECT EmployeeID, EmployeeName, Salary
+    FROM dbo.Employees
+    WHERE DepartmentID = @DepartmentID
+);
+GO
+
+SELECT *
+FROM dbo.fn_EmployeesByDepartment(10);&lt;/pre&gt;
+
+&lt;h3&gt;2.3 Multi-statement table-valued function (MSTVF)&lt;/h3&gt;
+&lt;p&gt;Returns a table variable populated by one or more statements.&lt;/p&gt;
+&lt;pre&gt;CREATE OR ALTER FUNCTION dbo.fn_HighSalaryEmployees
+(
+    @MinimumSalary DECIMAL(10,2)
+)
+RETURNS @Result TABLE
+(
+    EmployeeID INT,
+    EmployeeName VARCHAR(100),
+    Salary DECIMAL(10,2)
+)
+AS
+BEGIN
+    INSERT INTO @Result (EmployeeID, EmployeeName, Salary)
+    SELECT EmployeeID, EmployeeName, Salary
+    FROM dbo.Employees
+    WHERE Salary &gt;= @MinimumSalary;
+
+    RETURN;
+END;
+GO
+
+SELECT *
+FROM dbo.fn_HighSalaryEmployees(60000);&lt;/pre&gt;
+
+&lt;h3&gt;2.4 Built-in functions&lt;/h3&gt;
+&lt;table&gt;&lt;tr&gt;&lt;th&gt;Category&lt;/th&gt;&lt;th&gt;Examples&lt;/th&gt;&lt;th&gt;Example query&lt;/th&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;String&lt;/td&gt;&lt;td&gt;LEN, UPPER, LOWER, TRIM, SUBSTRING, CONCAT, REPLACE&lt;/td&gt;&lt;td&gt;&lt;code&gt;SELECT UPPER(EmployeeName) FROM dbo.Employees;&lt;/code&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;Date/time&lt;/td&gt;&lt;td&gt;GETDATE, SYSDATETIME, DATEADD, DATEDIFF, EOMONTH&lt;/td&gt;&lt;td&gt;&lt;code&gt;SELECT DATEADD(MONTH, 3, GETDATE());&lt;/code&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;Numeric&lt;/td&gt;&lt;td&gt;ROUND, CEILING, FLOOR, ABS, POWER&lt;/td&gt;&lt;td&gt;&lt;code&gt;SELECT ROUND(123.456, 2);&lt;/code&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;Conversion&lt;/td&gt;&lt;td&gt;CAST, CONVERT, TRY_CAST, TRY_CONVERT&lt;/td&gt;&lt;td&gt;&lt;code&gt;SELECT TRY_CAST(&#x27;123&#x27; AS INT);&lt;/code&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;Conditional/null&lt;/td&gt;&lt;td&gt;CASE, ISNULL, COALESCE, NULLIF, IIF&lt;/td&gt;&lt;td&gt;&lt;code&gt;SELECT COALESCE(NULL, &#x27;Unknown&#x27;);&lt;/code&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;Aggregate&lt;/td&gt;&lt;td&gt;COUNT, SUM, AVG, MIN, MAX&lt;/td&gt;&lt;td&gt;&lt;code&gt;SELECT AVG(Salary) FROM dbo.Employees;&lt;/code&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;Window&lt;/td&gt;&lt;td&gt;ROW_NUMBER, RANK, DENSE_RANK, LAG, LEAD&lt;/td&gt;&lt;td&gt;&lt;code&gt;SELECT EmployeeName, ROW_NUMBER() OVER(ORDER BY Salary DESC) FROM dbo.Employees;&lt;/code&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;/table&gt;
+
+&lt;h3&gt;2.5 Function restrictions and practical notes&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;A user-defined function must return a scalar value or a table.&lt;/li&gt;
+&lt;li&gt;Functions are generally intended to calculate and return data; they cannot perform ordinary permanent-table data changes such as INSERT, UPDATE, or DELETE.&lt;/li&gt;
+&lt;li&gt;Stored procedures can perform data changes and are better for multi-step operations.&lt;/li&gt;
+&lt;li&gt;Do not assume every function is automatically faster. Scalar UDFs can add overhead in some query patterns; test execution plans and performance.&lt;/li&gt;
+&lt;li&gt;Use schema-qualified names such as &lt;code&gt;dbo.fn_AnnualSalary&lt;/code&gt;.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;/section&gt;
+
+&lt;section id=&quot;procedures&quot; class=&quot;topic-panel&quot; hidden&gt;
+&lt;h2&gt;Stored procedures in SQL Server&lt;/h2&gt;
+&lt;p&gt;A stored procedure is a saved set of T-SQL statements. It can accept parameters, run multiple statements, change data, manage transactions, and return result sets or output values.&lt;/p&gt;
+
+&lt;h3&gt;3.1 Create and execute a basic procedure&lt;/h3&gt;
+&lt;pre&gt;CREATE OR ALTER PROCEDURE dbo.usp_GetEmployees
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    SELECT EmployeeID, EmployeeName, DepartmentID, Salary
+    FROM dbo.Employees;
+END;
+GO
+
+EXEC dbo.usp_GetEmployees;&lt;/pre&gt;
+
+&lt;h3&gt;3.2 Procedure with an input parameter&lt;/h3&gt;
+&lt;pre&gt;CREATE OR ALTER PROCEDURE dbo.usp_GetEmployeesByDepartment
+    @DepartmentID INT
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    SELECT EmployeeID, EmployeeName, Salary
+    FROM dbo.Employees
+    WHERE DepartmentID = @DepartmentID;
+END;
+GO
+
+EXEC dbo.usp_GetEmployeesByDepartment @DepartmentID = 10;&lt;/pre&gt;
+
+&lt;h3&gt;3.3 Procedure with multiple parameters and a default value&lt;/h3&gt;
+&lt;pre&gt;CREATE OR ALTER PROCEDURE dbo.usp_SearchEmployees
+    @DepartmentID INT = NULL,
+    @MinimumSalary DECIMAL(10,2) = 0
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    SELECT EmployeeID, EmployeeName, DepartmentID, Salary
+    FROM dbo.Employees
+    WHERE (@DepartmentID IS NULL OR DepartmentID = @DepartmentID)
+      AND Salary &gt;= @MinimumSalary;
+END;
+GO
+
+EXEC dbo.usp_SearchEmployees @MinimumSalary = 60000;
+EXEC dbo.usp_SearchEmployees @DepartmentID = 10, @MinimumSalary = 65000;&lt;/pre&gt;
+
+&lt;h3&gt;3.4 Output parameter&lt;/h3&gt;
+&lt;pre&gt;CREATE OR ALTER PROCEDURE dbo.usp_GetEmployeeCount
+    @DepartmentID INT,
+    @EmployeeCount INT OUTPUT
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    SELECT @EmployeeCount = COUNT(*)
+    FROM dbo.Employees
+    WHERE DepartmentID = @DepartmentID;
+END;
+GO
+
+DECLARE @Total INT;
+
+EXEC dbo.usp_GetEmployeeCount
+    @DepartmentID = 10,
+    @EmployeeCount = @Total OUTPUT;
+
+SELECT @Total AS EmployeeCount;&lt;/pre&gt;
+
+&lt;h3&gt;3.5 INSERT procedure with error handling&lt;/h3&gt;
+&lt;pre&gt;CREATE OR ALTER PROCEDURE dbo.usp_AddEmployee
+    @EmployeeName VARCHAR(100),
+    @DepartmentID INT,
+    @Salary DECIMAL(10,2)
+AS
+BEGIN
+    SET NOCOUNT ON;
+    SET XACT_ABORT ON;
+
+    BEGIN TRY
+        INSERT INTO dbo.Employees
+            (EmployeeName, DepartmentID, Salary)
+        VALUES
+            (@EmployeeName, @DepartmentID, @Salary);
+
+        SELECT SCOPE_IDENTITY() AS NewEmployeeID;
+    END TRY
+    BEGIN CATCH
+        THROW;
+    END CATCH
+END;
+GO
+
+EXEC dbo.usp_AddEmployee
+    @EmployeeName = &#x27;Nisha&#x27;,
+    @DepartmentID = 10,
+    @Salary = 68000;&lt;/pre&gt;
+
+&lt;h3&gt;3.6 Transaction in a procedure&lt;/h3&gt;
+&lt;pre&gt;CREATE OR ALTER PROCEDURE dbo.usp_UpdateEmployeeSalary
+    @EmployeeID INT,
+    @NewSalary DECIMAL(10,2)
+AS
+BEGIN
+    SET NOCOUNT ON;
+    SET XACT_ABORT ON;
+
+    BEGIN TRY
+        BEGIN TRANSACTION;
+
+        UPDATE dbo.Employees
+        SET Salary = @NewSalary
+        WHERE EmployeeID = @EmployeeID;
+
+        IF @@ROWCOUNT = 0
+            THROW 50001, &#x27;Employee not found.&#x27;, 1;
+
+        COMMIT TRANSACTION;
+    END TRY
+    BEGIN CATCH
+        IF XACT_STATE() &lt;&gt; 0
+            ROLLBACK TRANSACTION;
+
+        THROW;
+    END CATCH
+END;
+GO
+
+EXEC dbo.usp_UpdateEmployeeSalary
+    @EmployeeID = 1,
+    @NewSalary = 70000;&lt;/pre&gt;
+
+&lt;h3&gt;3.7 Useful procedure management commands&lt;/h3&gt;
+&lt;pre&gt;-- View procedure definition
+EXEC sys.sp_helptext &#x27;dbo.usp_GetEmployees&#x27;;
+
+-- List procedures in the current database
+SELECT name, create_date, modify_date
+FROM sys.procedures
+ORDER BY name;
+
+-- Delete a procedure
+DROP PROCEDURE IF EXISTS dbo.usp_GetEmployees;&lt;/pre&gt;
+
+&lt;div class=&quot;note&quot;&gt;&lt;strong&gt;Best practices:&lt;/strong&gt; use &lt;code&gt;SET NOCOUNT ON&lt;/code&gt;; use clear parameter names and data types; validate inputs; use parameterized calls rather than concatenating user input into dynamic SQL; use TRY/CATCH and transactions when appropriate; grant EXECUTE permission to the required role or user.&lt;/div&gt;
+&lt;/section&gt;
+
+&lt;section id=&quot;triggers&quot; class=&quot;topic-panel&quot; hidden&gt;
+&lt;h2&gt;Triggers in SQL Server&lt;/h2&gt;
+&lt;p&gt;A trigger is a special stored program that runs automatically when a specified event occurs. DML triggers respond to INSERT, UPDATE, or DELETE. DDL triggers respond to database or server-level DDL events. Logon triggers respond to logon events.&lt;/p&gt;
+
+&lt;h3&gt;4.1 AFTER (FOR) INSERT trigger&lt;/h3&gt;
+&lt;p&gt;Runs after the triggering statement succeeds and its constraints are checked. This example writes inserted employee rows to an audit table.&lt;/p&gt;
+&lt;pre&gt;CREATE TABLE dbo.EmployeeAudit
+(
+    AuditID INT IDENTITY(1,1) PRIMARY KEY,
+    EmployeeID INT,
+    ActionName VARCHAR(20),
+    ChangedAt DATETIME2 NOT NULL DEFAULT SYSDATETIME()
+);
+GO
+
+CREATE OR ALTER TRIGGER dbo.trg_Employees_Insert
+ON dbo.Employees
+AFTER INSERT
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    INSERT INTO dbo.EmployeeAudit (EmployeeID, ActionName)
+    SELECT EmployeeID, &#x27;INSERT&#x27;
+    FROM inserted;
+END;
+GO
+
+INSERT INTO dbo.Employees (EmployeeName, DepartmentID, Salary)
+VALUES (&#x27;Dev&#x27;, 20, 52000);
+
+SELECT * FROM dbo.EmployeeAudit;&lt;/pre&gt;
+
+&lt;h3&gt;4.2 AFTER UPDATE trigger&lt;/h3&gt;
+&lt;p&gt;The &lt;code&gt;inserted&lt;/code&gt; pseudo-table contains new row values and &lt;code&gt;deleted&lt;/code&gt; contains old row values. A trigger must handle statements that affect multiple rows.&lt;/p&gt;
+&lt;pre&gt;CREATE TABLE dbo.EmployeeSalaryAudit
+(
+    AuditID INT IDENTITY(1,1) PRIMARY KEY,
+    EmployeeID INT,
+    OldSalary DECIMAL(10,2),
+    NewSalary DECIMAL(10,2),
+    ChangedAt DATETIME2 NOT NULL DEFAULT SYSDATETIME()
+);
+GO
+
+CREATE OR ALTER TRIGGER dbo.trg_Employees_SalaryUpdate
+ON dbo.Employees
+AFTER UPDATE
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    INSERT INTO dbo.EmployeeSalaryAudit
+        (EmployeeID, OldSalary, NewSalary)
+    SELECT d.EmployeeID, d.Salary, i.Salary
+    FROM deleted AS d
+    INNER JOIN inserted AS i
+        ON i.EmployeeID = d.EmployeeID
+    WHERE d.Salary &lt;&gt; i.Salary;
+END;
+GO
+
+UPDATE dbo.Employees
+SET Salary = Salary + 1000
+WHERE DepartmentID = 10;
+
+SELECT * FROM dbo.EmployeeSalaryAudit;&lt;/pre&gt;
+
+&lt;h3&gt;4.3 AFTER DELETE trigger&lt;/h3&gt;
+&lt;pre&gt;CREATE TABLE dbo.EmployeeDeleteAudit
+(
+    AuditID INT IDENTITY(1,1) PRIMARY KEY,
+    EmployeeID INT,
+    EmployeeName VARCHAR(100),
+    DeletedAt DATETIME2 NOT NULL DEFAULT SYSDATETIME()
+);
+GO
+
+CREATE OR ALTER TRIGGER dbo.trg_Employees_Delete
+ON dbo.Employees
+AFTER DELETE
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    INSERT INTO dbo.EmployeeDeleteAudit (EmployeeID, EmployeeName)
+    SELECT EmployeeID, EmployeeName
+    FROM deleted;
+END;
+GO
+
+DELETE FROM dbo.Employees
+WHERE EmployeeName = &#x27;Dev&#x27;;
+
+SELECT * FROM dbo.EmployeeDeleteAudit;&lt;/pre&gt;
+
+&lt;h3&gt;4.4 INSTEAD OF trigger&lt;/h3&gt;
+&lt;p&gt;Runs instead of the triggering DML operation. It is often used on views to customize how inserts, updates, or deletes are applied.&lt;/p&gt;
+&lt;pre&gt;CREATE VIEW dbo.vw_EmployeeDepartment
+AS
+SELECT e.EmployeeID, e.EmployeeName, e.DepartmentID,
+       d.DepartmentName, e.Salary
+FROM dbo.Employees AS e
+LEFT JOIN dbo.Departments AS d
+    ON d.DepartmentID = e.DepartmentID;
+GO
+
+CREATE OR ALTER TRIGGER dbo.trg_vw_EmployeeDepartment_Insert
+ON dbo.vw_EmployeeDepartment
+INSTEAD OF INSERT
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    INSERT INTO dbo.Employees (EmployeeName, DepartmentID, Salary)
+    SELECT EmployeeName, DepartmentID, Salary
+    FROM inserted;
+END;
+GO
+
+INSERT INTO dbo.vw_EmployeeDepartment
+    (EmployeeName, DepartmentID, DepartmentName, Salary)
+VALUES (&#x27;Isha&#x27;, 20, &#x27;HR&#x27;, 58000);&lt;/pre&gt;
+
+&lt;h3&gt;4.5 DDL trigger&lt;/h3&gt;
+&lt;p&gt;DDL triggers can capture schema changes, for example CREATE, ALTER, or DROP events. This example logs selected database-level DDL events.&lt;/p&gt;
+&lt;pre&gt;CREATE TABLE dbo.DDLChangeLog
+(
+    LogID INT IDENTITY(1,1) PRIMARY KEY,
+    EventType SYSNAME,
+    ObjectName SYSNAME NULL,
+    LoginName SYSNAME,
+    EventDate DATETIME2 DEFAULT SYSDATETIME(),
+    EventData XML
+);
+GO
+
+CREATE OR ALTER TRIGGER trg_LogDatabaseDDL
+ON DATABASE
+FOR CREATE_TABLE, ALTER_TABLE, DROP_TABLE
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    DECLARE @EventData XML = EVENTDATA();
+
+    INSERT INTO dbo.DDLChangeLog
+        (EventType, ObjectName, LoginName, EventData)
+    VALUES
+        (@EventData.value(&#x27;(/EVENT_INSTANCE/EventType)[1]&#x27;, &#x27;SYSNAME&#x27;),
+         @EventData.value(&#x27;(/EVENT_INSTANCE/ObjectName)[1]&#x27;, &#x27;SYSNAME&#x27;),
+         ORIGINAL_LOGIN(),
+         @EventData);
+END;
+GO
+
+-- Test by creating a table:
+CREATE TABLE dbo.TriggerTest (ID INT);
+SELECT * FROM dbo.DDLChangeLog;&lt;/pre&gt;
+
+&lt;h3&gt;4.6 Trigger management commands&lt;/h3&gt;
+&lt;pre&gt;-- List DML triggers on tables/views in current database
+SELECT name, OBJECT_NAME(parent_id) AS ParentObject
+FROM sys.triggers
+WHERE parent_class = 1;
+
+-- Disable a trigger
+DISABLE TRIGGER dbo.trg_Employees_Insert ON dbo.Employees;
+
+-- Enable a trigger
+ENABLE TRIGGER dbo.trg_Employees_Insert ON dbo.Employees;
+
+-- View trigger definition
+EXEC sys.sp_helptext &#x27;dbo.trg_Employees_Insert&#x27;;
+
+-- Drop a trigger
+DROP TRIGGER IF EXISTS dbo.trg_Employees_Insert;&lt;/pre&gt;
+
+&lt;div class=&quot;warn&quot;&gt;&lt;strong&gt;Trigger cautions:&lt;/strong&gt; triggers execute as part of the triggering transaction, so an error in a trigger can cause the original statement to fail. Never assume one row is affected: INSERTED and DELETED can contain many rows. Avoid slow work, unnecessary nested trigger chains, and hidden business logic that is difficult to troubleshoot. Test multi-row INSERT, UPDATE, and DELETE statements.&lt;/div&gt;
+&lt;/section&gt;
+
+&lt;section id=&quot;compare&quot;&gt;
+&lt;h2&gt;5. Function vs Stored Procedure vs Trigger&lt;/h2&gt;
+&lt;table&gt;
+&lt;tr&gt;&lt;th&gt;Feature&lt;/th&gt;&lt;th&gt;Function&lt;/th&gt;&lt;th&gt;Stored procedure&lt;/th&gt;&lt;th&gt;Trigger&lt;/th&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;How it runs&lt;/td&gt;&lt;td&gt;Called explicitly in a query or expression&lt;/td&gt;&lt;td&gt;Called explicitly with EXEC&lt;/td&gt;&lt;td&gt;Runs automatically after/before an event as configured&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;Return&lt;/td&gt;&lt;td&gt;Must return scalar or table value&lt;/td&gt;&lt;td&gt;Can return result sets, output parameters, and integer status&lt;/td&gt;&lt;td&gt;No ordinary function-style return value; can affect the triggering operation&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;Data modification&lt;/td&gt;&lt;td&gt;Cannot perform ordinary permanent-table DML&lt;/td&gt;&lt;td&gt;Can INSERT, UPDATE, DELETE&lt;/td&gt;&lt;td&gt;Can perform DML as part of trigger execution&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;Parameters&lt;/td&gt;&lt;td&gt;Input parameters&lt;/td&gt;&lt;td&gt;Input and OUTPUT parameters&lt;/td&gt;&lt;td&gt;No user-defined parameters&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;Typical use&lt;/td&gt;&lt;td&gt;Reusable calculation or table expression&lt;/td&gt;&lt;td&gt;Business process, data changes, batch operations&lt;/td&gt;&lt;td&gt;Auditing, enforcing event-based rules, reacting to schema changes&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;Invocation&lt;/td&gt;&lt;td&gt;SELECT dbo.Function(...)&lt;/td&gt;&lt;td&gt;EXEC dbo.Procedure ...&lt;/td&gt;&lt;td&gt;Fires when its event occurs&lt;/td&gt;&lt;/tr&gt;
+&lt;/table&gt;
+&lt;h3&gt;Which one should you choose?&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;Use a &lt;strong&gt;function&lt;/strong&gt; when you need to calculate and return a value or table that can participate in a query.&lt;/li&gt;
+&lt;li&gt;Use a &lt;strong&gt;stored procedure&lt;/strong&gt; when you need to execute a workflow, modify data, use transactions, or return multiple results.&lt;/li&gt;
+&lt;li&gt;Use a &lt;strong&gt;trigger&lt;/strong&gt; when an operation must automatically cause another database action, such as recording an audit entry. Keep trigger logic small and visible.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;/section&gt;
+
+&lt;section id=&quot;practice&quot;&gt;
+&lt;h2&gt;6. Practice questions&lt;/h2&gt;
+&lt;ol&gt;
+&lt;li&gt;Create a scalar function that returns 10% of an employee&#x27;s salary.&lt;/li&gt;
+&lt;li&gt;Create an inline table-valued function that returns employees earning above a supplied salary.&lt;/li&gt;
+&lt;li&gt;Create a stored procedure that accepts an employee ID and returns that employee&#x27;s details.&lt;/li&gt;
+&lt;li&gt;Create a stored procedure that updates salary and raises an error if the employee ID does not exist.&lt;/li&gt;
+&lt;li&gt;Create an OUTPUT parameter procedure that returns the number of employees in a department.&lt;/li&gt;
+&lt;li&gt;Create an AFTER INSERT trigger that records new employee IDs in an audit table.&lt;/li&gt;
+&lt;li&gt;Create an AFTER UPDATE trigger that stores old and new salary values.&lt;/li&gt;
+&lt;li&gt;Test every DML trigger with a statement that changes multiple rows.&lt;/li&gt;
+&lt;li&gt;Disable, enable, inspect, and drop a test trigger.&lt;/li&gt;
+&lt;li&gt;Explain when a function is preferable to a stored procedure.&lt;/li&gt;
+&lt;/ol&gt;
+&lt;h3&gt;Quick revision checklist&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;Know the three common user-defined function types: scalar, inline TVF, and multi-statement TVF.&lt;/li&gt;
+&lt;li&gt;Know how to create and execute a procedure with input and OUTPUT parameters.&lt;/li&gt;
+&lt;li&gt;Understand TRY/CATCH, THROW, transactions, and SET NOCOUNT ON.&lt;/li&gt;
+&lt;li&gt;Understand AFTER and INSTEAD OF triggers.&lt;/li&gt;
+&lt;li&gt;Know the INSERTED and DELETED pseudo-tables and write set-based trigger logic.&lt;/li&gt;
+&lt;li&gt;Know how to inspect, disable, enable, and drop triggers.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;/section&gt;
+&lt;/main&gt;
+&lt;footer&gt;SQL Server T-SQL learning guide · Examples are intended for a practice database.&lt;/footer&gt;
+
+&lt;script&gt;
+(function () {
+  const buttons = document.querySelectorAll(&#x27;.tab-button&#x27;);
+  const panels = document.querySelectorAll(&#x27;.topic-panel&#x27;);
+
+  buttons.forEach((button) =&gt; {
+    button.addEventListener(&#x27;click&#x27;, () =&gt; {
+      const selectedPanel = button.dataset.panel;
+
+      buttons.forEach((item) =&gt; {
+        const selected = item === button;
+        item.classList.toggle(&#x27;active&#x27;, selected);
+        item.setAttribute(&#x27;aria-selected&#x27;, selected ? &#x27;true&#x27; : &#x27;false&#x27;);
+      });
+
+      panels.forEach((panel) =&gt; {
+        panel.hidden = panel.id !== selectedPanel;
+      });
+
+      document.getElementById(selectedPanel).scrollIntoView({
+        behavior: &#x27;smooth&#x27;,
+        block: &#x27;start&#x27;
+      });
+    });
+  });
+})();
+&lt;/script&gt;
+\n&lt;/body&gt;
+&lt;/html&gt;"></iframe></section>
+</main>
+<footer>SQL Server Learning Hub · Select a topic above to view its complete guide.</footer>
+<script>
+const tabs = [...document.querySelectorAll('.tab')];
+const panels = [...document.querySelectorAll('.panel')];
+tabs.forEach((tab, index) => {
+  tab.addEventListener('click', () => {
+    tabs.forEach((item, i) => {
+      const selected = i === index;
+      item.classList.toggle('active', selected);
+      item.setAttribute('aria-selected', String(selected));
+      panels[i].hidden = !selected;
+    });
+  });
+});
+</script>
+</body>
+</html>
